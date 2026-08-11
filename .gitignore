@@ -1,0 +1,32 @@
+# Python bytecode, from the check scripts and from any fixture run in place.
+__pycache__/
+*.py[cod]
+
+# Node modules, should a fixture ever be run against an install.
+node_modules/
+
+# Runner output. A run directory is named <arm>-r<N> and holds the full pi
+# event stream, which reached 1.5 GB once. Point --out outside the repository;
+# these patterns catch the case where that is forgotten.
+off-r*/
+on-r*/
+code-r*/
+prose-r*/
+code+prose-r*/
+
+# persist.py scaffolding. The hand-written RESULTS.md beside it is the artifact.
+*.draft
+
+# Written when a model uses a cmd-style redirect under git-bash.
+nul
+
+# Editor and OS.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# LLM Artifacts
+.claude/
+.pi/
+CLAUDE.md

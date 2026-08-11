@@ -1,0 +1,9 @@
+# Text normalizes to LF in the repository and in the working tree. Fixtures,
+# prompts, and check scripts are already LF, so this changes only the markdown
+# and keeps fixture bytes identical to what every landed result set ran against.
+* text=auto eol=lf
+
+# Captured run artifacts keep the bytes the runner wrote, CRLF included, and
+# still diff as text. A result set is evidence, and it stays as it landed.
+*.patch -text diff
+*.csv   -text diff
