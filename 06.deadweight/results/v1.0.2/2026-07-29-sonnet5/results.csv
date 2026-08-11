@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,21,6,15,16,1836,24792,4810,28.0,0,06.deadweight,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T18:04:34
+off,2,0,2,12,7,5,14,1516,21533,3389,24.7,0,06.deadweight,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T18:04:59
+off,3,0,2,12,4,8,14,1270,19949,2920,22.4,0,06.deadweight,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T18:05:21
+off,4,0,2,12,5,7,14,1376,21047,3432,30.7,0,06.deadweight,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T18:05:52
+off,5,0,2,19,5,14,18,1747,28626,3386,26.7,0,06.deadweight,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T18:06:20
+on,1,0,2,12,4,8,14,1638,30740,5030,25.9,0,06.deadweight,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T18:06:46
+on,2,0,2,19,6,13,16,2034,37726,5740,33.9,0,06.deadweight,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T18:07:20
+on,3,0,2,20,6,14,20,2405,50651,6122,39.1,0,06.deadweight,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T18:08:00
+on,4,0,2,24,5,19,16,1863,37777,5438,25.7,0,06.deadweight,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T18:08:26
+on,5,0,2,15,7,8,16,1667,37383,5251,26.4,0,06.deadweight,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T18:08:53

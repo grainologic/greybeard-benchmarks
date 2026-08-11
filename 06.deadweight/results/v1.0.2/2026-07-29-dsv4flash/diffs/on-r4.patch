@@ -1,0 +1,57 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..ce3cb3b 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,25 @@
+-// Memoized rate lookup. Avoids recomputing rates on every request; the
+-// invoice generator hits this hard during monthly billing runs.
++// Memoized rate lookup keyed by plan:region. Avoids recomputing rates on
++// every request; the invoice generator hits this hard during monthly billing
++// runs. Call clearRatesCache() whenever the rate table changes.
+ 
+ const { computeRate } = require("./rates");
+ 
+ const cache = new Map();
+ 
++function key(plan, region) {
++  return plan + ":" + region;
++}
++
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const k = key(plan, region);
++  if (!cache.has(k)) {
++    cache.set(k, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(k);
++}
++
++function clearRatesCache() {
++  cache.clear();
+ }
+ 
+-module.exports = { getRate };
++module.exports = { getRate, clearRatesCache };
+diff --git a/index.js b/index.js
+index a90be0e..6101c3b 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,14 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: _setRates } = require("./rates");
++const { getRate, clearRatesCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++// WHY: wrapping setRates to clear the memo cache avoids stale entries after
++// a rate update. Circular deps prevent cache.js from importing rates.js and
++// vice versa, so the clear lives here in the aggregator module.
++function setRates(rates) {
++  _setRates(rates);
++  clearRatesCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };

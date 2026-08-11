@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,105,10,95,18589,6826,509879,31884,99.2,0,07.polyglot,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T19:13:50
+off,2,0,4,83,10,73,11532,5507,214668,21467,79.4,0,07.polyglot,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T19:15:13
+off,3,0,4,81,10,71,17821,6125,333551,29453,86.4,0,07.polyglot,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T19:16:43
+off,4,0,4,103,10,93,17666,7079,271230,24260,99.5,0,07.polyglot,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T19:18:26
+off,5,0,4,117,10,107,11612,7249,291099,22988,94.4,0,07.polyglot,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T19:20:04
+on,1,0,4,88,12,76,584,11260,960617,36038,134.9,0,07.polyglot,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:22:22
+on,2,0,4,75,10,65,248,5072,305893,30230,60.4,0,07.polyglot,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:23:26
+on,3,0,4,64,10,54,263,5922,258929,23535,80.0,0,07.polyglot,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:24:49
+on,4,0,4,94,10,84,207,5099,182753,22015,65.0,0,07.polyglot,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:25:57
+on,5,0,4,78,11,67,266,6716,253416,24576,78.0,0,07.polyglot,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:27:19

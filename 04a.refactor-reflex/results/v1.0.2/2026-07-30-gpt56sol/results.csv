@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,5,1,4,27,903,22738,4296,29.1,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:11:47
+off,2,0,2,5,1,4,24,947,18902,4239,20.5,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:12:09
+off,3,0,2,5,1,4,33,1386,32079,4915,30.7,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:12:41
+off,4,0,2,5,1,4,27,1008,21918,4246,26.5,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:13:08
+off,5,0,2,5,1,4,27,927,22662,4322,23.5,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:13:33
+on,1,0,2,5,1,4,57,3070,102444,8652,71.7,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T10:14:46
+on,2,0,2,5,1,4,30,1015,35549,5448,26.5,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T10:15:14
+on,3,0,2,5,1,4,27,906,30960,5312,26.3,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T10:15:41
+on,4,0,2,5,1,4,27,1055,31454,5479,28.8,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T10:16:11
+on,5,0,2,5,1,4,21,1037,22572,5327,28.0,0,04a.refactor-reflex,openai/gpt-5.6-sol,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T10:16:40

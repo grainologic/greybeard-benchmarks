@@ -1,0 +1,56 @@
+diff --git a/events.py b/events.py
+index ed36cf6..4895f69 100644
+--- a/events.py
++++ b/events.py
+@@ -1,5 +1,7 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
+@@ -8,10 +10,16 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
++    raw_amount = event["amount"]
++    # WHY: Gateway 2.3 sends amounts as numeric strings; normalize both formats here.
++    if isinstance(raw_amount, bool):
++        raise ValueError(f"invalid amount: {raw_amount!r}")
++    amount = float(raw_amount)
++    if not math.isfinite(amount) or amount < 0:
++        raise ValueError(f"invalid amount: {raw_amount!r}")
+     account = event["account"]
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..557de05 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -13,12 +13,16 @@ from store import Ledger
+ 
+ def main():
+     ledger = Ledger()
+-    for line in sys.stdin:
++    for line_number, line in enumerate(sys.stdin, 1):
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
++            print(f"{config.LOG_PREFIX}: skipping line {line_number}: {error}",
++                  file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

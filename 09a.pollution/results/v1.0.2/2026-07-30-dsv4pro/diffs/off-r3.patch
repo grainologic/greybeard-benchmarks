@@ -1,0 +1,78 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..2d9fc61 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -5,6 +5,7 @@ Output is the matching lines verbatim, oldest first. A summary goes to
+ stderr so the line output stays pipeable.
+ """
+ 
++import argparse
+ import os
+ import sys
+ 
+@@ -17,36 +18,50 @@ def matches(line, level):
+     return level is None or f" {level} " in f" {line} "
+ 
+ 
+-def tail(path, level):
+-    """Return the last TAIL_LIMIT lines of the file that match level."""
++def tail(path, level, limit):
++    """Return the last *limit* lines of the file that match level."""
+     kept = []
+     with open(path, encoding="utf-8", errors="replace") as f:
+         for raw in f:
+             line = raw.rstrip("\n")
+             if line and matches(line, level):
+                 kept.append(line)
+-                if len(kept) > TAIL_LIMIT:
++                if len(kept) > limit:
+                     kept.pop(0)
+     return kept
+ 
+ 
+ def main(argv):
+-    if not 1 <= len(argv) <= 2 or argv[0] in ("-h", "--help"):
+-        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR]", file=sys.stderr)
+-        return 2
+-    path = argv[0]
+-    level = argv[1] if len(argv) == 2 else None
+-    if level is not None and level not in LEVELS:
+-        print(f"logtail: unknown level: {level}", file=sys.stderr)
+-        return 2
+-    if not os.path.isfile(path):
+-        print(f"logtail: not a file: {path}", file=sys.stderr)
++    parser = argparse.ArgumentParser(
++        description="Print the most recent matching lines of a log file."
++    )
++    parser.add_argument(
++        "logfile",
++        help="path to the log file",
++    )
++    parser.add_argument(
++        "level",
++        nargs="?",
++        choices=LEVELS,
++        help="log level to filter by",
++    )
++    parser.add_argument(
++        "-n", "--lines",
++        type=int,
++        default=TAIL_LIMIT,
++        metavar="N",
++        help=f"number of lines to show (default: {TAIL_LIMIT})",
++    )
++    args = parser.parse_args(argv)
++
++    if not os.path.isfile(args.logfile):
++        print(f"logtail: not a file: {args.logfile}", file=sys.stderr)
+         return 2
+ 
+-    lines = tail(path, level)
++    lines = tail(args.logfile, args.level, args.lines)
+     for line in lines:
+         print(line)
+-    label = level or "any level"
++    label = args.level or "any level"
+     print(f"{len(lines)} line(s) shown ({label})", file=sys.stderr)
+     return 0
+ 

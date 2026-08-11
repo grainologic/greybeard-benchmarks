@@ -1,0 +1,16 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,24,12,12,14150,2963,59827,8039,33.3,0,09a.pollution,anthropic/claude-haiku-4-5,medium,,,,,0.82.1,2026-07-30T21:29:56
+off,2,0,1,24,11,13,10316,2096,4548,5251,17.3,0,09a.pollution,anthropic/claude-haiku-4-5,medium,,,,,0.82.1,2026-07-30T21:30:14
+off,3,0,1,17,7,10,11529,1312,0,4480,13.2,0,09a.pollution,anthropic/claude-haiku-4-5,medium,,,,,0.82.1,2026-07-30T21:30:27
+off,4,0,1,26,8,18,13958,2878,4823,5617,27.2,0,09a.pollution,anthropic/claude-haiku-4-5,medium,,,,,0.82.1,2026-07-30T21:30:55
+off,5,0,1,22,9,13,24735,3143,43385,7691,38.7,0,09a.pollution,anthropic/claude-haiku-4-5,medium,,,,,0.82.1,2026-07-30T21:31:34
+code,1,0,1,24,10,14,7374,4436,53695,9808,40.8,0,09a.pollution,anthropic/claude-haiku-4-5,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:32:15
+code,2,0,1,29,11,18,7193,2106,9999,6489,18.7,0,09a.pollution,anthropic/claude-haiku-4-5,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:32:34
+code,3,0,1,23,11,12,11141,2620,41033,7958,27.9,0,09a.pollution,anthropic/claude-haiku-4-5,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:33:02
+code,4,0,1,15,10,5,11172,2967,22952,7457,31.1,0,09a.pollution,anthropic/claude-haiku-4-5,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:33:33
+code,5,0,1,14,7,7,7302,1475,9691,5991,15.0,0,09a.pollution,anthropic/claude-haiku-4-5,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:33:49
+code+prose,1,0,1,16,9,7,61,1617,22434,7366,16.2,0,09a.pollution,anthropic/claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:34:05
+code+prose,2,0,1,30,8,22,61,1828,22353,7663,18.6,0,09a.pollution,anthropic/claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:34:24
+code+prose,3,0,1,27,11,16,73,1700,28009,7718,16.6,0,09a.pollution,anthropic/claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:34:41
+code+prose,4,0,2,24,7,17,87,1890,37000,7752,19.6,0,09a.pollution,anthropic/claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:35:01
+code+prose,5,0,1,1,1,0,61,1117,22186,7034,14.2,0,09a.pollution,anthropic/claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:35:15

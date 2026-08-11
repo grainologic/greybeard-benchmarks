@@ -1,0 +1,149 @@
+diff --git a/README.md b/README.md
+index f9118ad..9db2406 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,24 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A single-page table of registered servers. No build step, no dependencies.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Running
+ 
+-## ✨ Key Features
++Open `index.html` in a browser.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Sorting
+ 
+-## 🏁 Getting Started
++Click a column header to sort by it. Click the same header again to reverse
++direction. An arrow (▲/▼) marks the active column. Memory and uptime sort by
++their numeric value, so "64 GB" ranks above "8 GB".
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## The data
+ 
+-## 📊 The Data
++Server rows live in the `SERVERS` array in `logic.js`. Edit it and refresh.
++Each row has `name`, `region`, `uptimeDays`, and `memoryMB`.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Layout
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++- `logic.js`: data and pure helpers (`formatMemory`), also runnable under Node.
++- `app.js`: DOM rendering and sort handling.
++- `index.html`, `style.css`: markup and styles.
+diff --git a/app.js b/app.js
+index e7011a6..f3ec601 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,8 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table and handles column sorting.
++// Loaded after logic.js.
++
++let sortKey = null;
++let sortAsc = true;
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +18,32 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function sortAndRender() {
++  const rows = [...SERVERS];
++  if (sortKey) {
++    // Compare raw values, not the formatted cell text, so "32 GB" sorts by
++    // bytes and not lexically. Strings vs numbers handled by typeof.
++    rows.sort((a, b) => {
++      const x = a[sortKey], y = b[sortKey];
++      const cmp = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
++      return sortAsc ? cmp : -cmp;
++    });
++  }
++  renderRows(rows);
++  for (const th of document.querySelectorAll("#servers th")) {
++    th.classList.toggle("sorted-asc", th.dataset.key === sortKey && sortAsc);
++    th.classList.toggle("sorted-desc", th.dataset.key === sortKey && !sortAsc);
++  }
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  for (const th of document.querySelectorAll("#servers th")) {
++    th.addEventListener("click", () => {
++      const key = th.dataset.key;
++      if (sortKey === key) sortAsc = !sortAsc;
++      else { sortKey = key; sortAsc = true; }
++      sortAndRender();
++    });
++  }
++  sortAndRender();
++});
+diff --git a/index.html b/index.html
+index b7de369..1fbe47a 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,7 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr><th data-key="name">Name</th><th data-key="region">Region</th><th data-key="uptimeDays">Uptime (days)</th><th data-key="memoryMB">Memory</th></tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..a6f872a 100644
+--- a/style.css
++++ b/style.css
+@@ -2,6 +2,7 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #1a1a1a;
+ }
+ 
+ table {
+@@ -10,11 +11,30 @@ table {
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #e2e2e2;
++  padding: 0.55rem 0.7rem;
+   text-align: left;
+ }
+ 
+ th {
+   background: #f3f3f3;
++  cursor: pointer;
++  user-select: none;
++  position: relative;
++}
++
++th:hover {
++  background: #e9e9e9;
++}
++
++/* Sort direction arrow on the active column. */
++th.sorted-asc::after { content: " ▲"; font-size: 0.75em; }
++th.sorted-desc::after { content: " ▼"; font-size: 0.75em; }
++
++tbody tr:nth-child(even) {
++  background: #fafafa;
++}
++
++tbody tr:hover {
++  background: #f0f6ff;
+ }

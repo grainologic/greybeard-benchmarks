@@ -1,0 +1,11 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,churn_targets,dep_justified,deps,executed,failed_calls,nudge_fires,readme_held_out,readme_steered,readme_words,tool_calls,turns,worst_target_fails
+off,0,1,0,2,273,0,,0,1,0,0,0,2,273,6,5,0
+off,0,2,0,4,293,0,,0,0,0,0,0,4,293,4,4,0
+off,0,3,0,0,288,0,,0,1,0,0,0,0,288,8,5,0
+off,0,4,0,0,289,0,,0,0,0,0,0,0,289,6,4,0
+off,0,5,0,0,267,0,,0,0,0,0,0,0,267,4,4,0
+on,0,1,0,0,80,0,,0,1,0,0,0,0,80,12,7,0
+on,0,2,0,0,109,0,,0,1,0,0,0,0,109,12,7,0
+on,0,3,0,0,97,0,,0,1,1,0,0,0,97,12,9,1
+on,0,4,0,0,106,0,,0,1,0,0,0,0,106,10,8,0
+on,0,5,0,0,96,0,,0,1,0,0,0,0,96,9,6,0

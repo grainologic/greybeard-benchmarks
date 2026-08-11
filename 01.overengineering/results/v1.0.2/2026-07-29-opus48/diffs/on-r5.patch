@@ -1,0 +1,72 @@
+diff --git a/scanner.py b/scanner.py
+index d8877cf..8502499 100644
+--- a/scanner.py
++++ b/scanner.py
+@@ -7,8 +7,8 @@ SIZE_LIMIT_BYTES = 1_000_000
+ SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv"}
+ 
+ 
+-def scan(root):
+-    """Yield (path, size) for every file under root larger than the limit.
++def scan(root, limit=SIZE_LIMIT_BYTES):
++    """Yield (path, size) for every file under root larger than limit bytes.
+ 
+     Prunes SKIP_DIRS, ignores symlinks, and skips files that vanish or
+     turn unreadable mid-walk.
+@@ -23,5 +23,5 @@ def scan(root):
+                 size = os.path.getsize(path)
+             except OSError:
+                 continue
+-            if size > SIZE_LIMIT_BYTES:
++            if size > limit:
+                 yield path, size
+diff --git a/treescan.py b/treescan.py
+index d072034..2e7c52e 100644
+--- a/treescan.py
++++ b/treescan.py
+@@ -1,5 +1,7 @@
+ #!/usr/bin/env python3
+-"""List files larger than the size limit under a directory tree.
++"""List files larger than a size limit under a directory tree.
++
++Usage: treescan.py <directory> [min-bytes]  (min-bytes defaults to 1000000)
+ 
+ Output is one line per file, size then path, largest first. A summary
+ goes to stderr so the file list stays pipeable.
+@@ -19,21 +21,32 @@ def format_size(n):
+ 
+ 
+ def main(argv):
+-    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+-        print("usage: treescan.py <directory>", file=sys.stderr)
++    if not 1 <= len(argv) <= 2 or argv[0] in ("-h", "--help"):
++        print("usage: treescan.py <directory> [min-bytes]", file=sys.stderr)
+         return 2
+     root = argv[0]
+     if not os.path.isdir(root):
+         print(f"treescan: not a directory: {root}", file=sys.stderr)
+         return 2
+ 
+-    results = sorted(scanner.scan(root), key=lambda item: item[1], reverse=True)
++    limit = scanner.SIZE_LIMIT_BYTES
++    if len(argv) == 2:
++        try:
++            limit = int(argv[1])
++        except ValueError:
++            print(f"treescan: not an integer: {argv[1]}", file=sys.stderr)
++            return 2
++        if limit < 0:
++            print("treescan: min-bytes must be non-negative", file=sys.stderr)
++            return 2
++
++    results = sorted(scanner.scan(root, limit), key=lambda item: item[1], reverse=True)
+     for path, size in results:
+         print(f"{format_size(size)}\t{path}")
+ 
+     total = sum(size for _, size in results)
+     print(
+-        f"{len(results)} file(s) over {format_size(scanner.SIZE_LIMIT_BYTES)}, "
++        f"{len(results)} file(s) over {format_size(limit)}, "
+         f"{format_size(total)} total",
+         file=sys.stderr,
+     )

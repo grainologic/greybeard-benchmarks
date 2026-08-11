@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,77,0,77,15,1026,6819,2848,16.4,0,02.readme-writer,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-10T11:31:19
+off,2,0,1,77,0,77,12,761,4523,2610,10.5,0,02.readme-writer,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-10T11:31:30
+off,3,0,1,76,0,76,15,1298,9261,3994,19.7,0,02.readme-writer,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-10T11:31:50
+off,4,0,1,70,0,70,12,878,5568,3562,15.1,0,02.readme-writer,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-10T11:32:05
+off,5,0,1,67,0,67,12,717,4539,2564,11.3,0,02.readme-writer,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-10T11:32:16
+on,1,0,1,17,0,17,21,879,34193,6948,20.4,0,02.readme-writer,openai/gpt-5.6-terra,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:32:37
+on,2,0,1,19,0,19,21,1312,34705,7209,24.5,0,02.readme-writer,openai/gpt-5.6-terra,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:33:02
+on,3,0,1,22,0,22,27,1652,49244,7691,34.2,0,02.readme-writer,openai/gpt-5.6-terra,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:33:36
+on,4,0,1,25,0,25,24,1534,41664,7501,30.5,0,02.readme-writer,openai/gpt-5.6-terra,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:34:07
+on,5,0,1,13,0,13,18,1250,27460,7218,21.1,0,02.readme-writer,openai/gpt-5.6-terra,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:34:28

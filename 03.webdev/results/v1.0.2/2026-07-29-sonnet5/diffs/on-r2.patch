@@ -1,0 +1,216 @@
+diff --git a/README.md b/README.md
+index f9118ad..a49683d 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,21 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A static table of registered servers.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Usage
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. Click a column header to sort by it; click
++again to reverse the direction.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
++Server data lives in `logic.js`, in the `SERVERS` array. Edit it and reload
++the page.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Files
+ 
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++- `index.html`: table markup
++- `logic.js`: data and pure helpers (`formatMemory`, `sortRows`). Also runs
++  under plain Node, so this is what a test would import.
++- `app.js`: DOM rendering and the header click handler
++- `style.css`: table styling
+diff --git a/app.js b/app.js
+index e7011a6..e5cfd40 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,7 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table and wires up click-to-sort
++// on the headers. Loaded after logic.js.
++
++let sortState = { column: null, direction: "asc" };
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +17,37 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function updateSortIndicators() {
++  for (const th of document.querySelectorAll("#servers th")) {
++    th.classList.toggle("sorted", th.dataset.column === sortState.column);
++    th.setAttribute(
++      "aria-sort",
++      th.dataset.column === sortState.column
++        ? (sortState.direction === "asc" ? "ascending" : "descending")
++        : "none"
++    );
++  }
++}
++
++function applySort() {
++  const rows = sortState.column ? sortRows(SERVERS, sortState.column, sortState.direction) : SERVERS;
++  renderRows(rows);
++  updateSortIndicators();
++}
++
++function onHeaderClick(event) {
++  const th = event.target.closest("th[data-column]");
++  if (!th) return;
++  const column = th.dataset.column;
++  if (sortState.column === column) {
++    sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
++  } else {
++    sortState = { column, direction: "asc" };
++  }
++  applySort();
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  document.querySelector("#servers thead").addEventListener("click", onHeaderClick);
++  applySort();
++});
+diff --git a/index.html b/index.html
+index b7de369..52b6a8a 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-column="name">Name</th>
++        <th data-column="region">Region</th>
++        <th data-column="uptimeDays">Uptime (days)</th>
++        <th data-column="memoryMB">Memory</th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/logic.js b/logic.js
+index b32f41b..4171120 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,28 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++// Columns keyed by the same name used in the table's th/td order, so the
++// click handler can look up a comparator without a switch statement.
++const COLUMNS = {
++  name: (s) => s.name,
++  region: (s) => s.region,
++  uptimeDays: (s) => s.uptimeDays,
++  memoryMB: (s) => s.memoryMB,
++};
++
++function sortRows(rows, column, direction) {
++  const key = COLUMNS[column];
++  if (!key) return rows;
++  const sign = direction === "desc" ? -1 : 1;
++  return [...rows].sort((a, b) => {
++    const av = key(a);
++    const bv = key(b);
++    if (av < bv) return -1 * sign;
++    if (av > bv) return 1 * sign;
++    return 0;
++  });
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortRows, COLUMNS };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..f019fc2 100644
+--- a/style.css
++++ b/style.css
+@@ -2,19 +2,63 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #1a1a1a;
++}
++
++h1 {
++  margin-bottom: 0.2rem;
++}
++
++p {
++  color: #555;
++  margin-top: 0;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #ddd;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
+ }
+ 
+ th {
+   background: #f3f3f3;
++  cursor: pointer;
++  user-select: none;
++  position: relative;
++  white-space: nowrap;
++}
++
++th:hover {
++  background: #e8e8e8;
++}
++
++th::after {
++  content: "";
++  display: inline-block;
++  width: 0.6em;
++  margin-left: 0.3em;
++}
++
++th[aria-sort="ascending"]::after {
++  content: "▲";
++  font-size: 0.7em;
++}
++
++th[aria-sort="descending"]::after {
++  content: "▼";
++  font-size: 0.7em;
++}
++
++th.sorted {
++  background: #e0e0e0;
++}
++
++tbody tr:hover {
++  background: #f8f8f8;
+ }

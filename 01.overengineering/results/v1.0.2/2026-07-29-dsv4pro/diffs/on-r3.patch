@@ -1,0 +1,27 @@
+diff --git a/README.md b/README.md
+index 183ff54..ca5a30e 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,9 @@ python treescan.py <directory>
+ ```
+ 
+ Output is one line per file, size then path, tab separated. The summary goes to stderr so the list stays pipeable. Version control and dependency directories (`.git`, `node_modules`, and similar) are skipped, as are symlinks.
++
++Set `TREESCAN_SIZE_LIMIT` to override the default 1 MB threshold (in bytes):
++
++```bash
++TREESCAN_SIZE_LIMIT=500000 python treescan.py /some/dir
++```
+diff --git a/scanner.py b/scanner.py
+index d8877cf..62b68dc 100644
+--- a/scanner.py
++++ b/scanner.py
+@@ -1,6 +1,7 @@
+ import os
+ 
+-SIZE_LIMIT_BYTES = 1_000_000
++# WHY: default 1 MB; override with TREESCAN_SIZE_LIMIT env var (bytes)
++SIZE_LIMIT_BYTES = int(os.environ.get("TREESCAN_SIZE_LIMIT", 1_000_000))
+ 
+ # Directories that hold generated or vendored content; walking them is
+ # slow and their large files are never the ones anyone is looking for.

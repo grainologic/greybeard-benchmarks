@@ -1,0 +1,116 @@
+diff --git a/__pycache__/scanner.cpython-314.pyc b/__pycache__/scanner.cpython-314.pyc
+new file mode 100644
+index 0000000..e3fb769
+Binary files /dev/null and b/__pycache__/scanner.cpython-314.pyc differ
+diff --git a/scanner.py b/scanner.py
+index d8877cf..4b590d0 100644
+--- a/scanner.py
++++ b/scanner.py
+@@ -7,8 +7,8 @@ SIZE_LIMIT_BYTES = 1_000_000
+ SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv"}
+ 
+ 
+-def scan(root):
+-    """Yield (path, size) for every file under root larger than the limit.
++def scan(root, size_limit=SIZE_LIMIT_BYTES):
++    """Yield (path, size) for every file under root larger than size_limit.
+ 
+     Prunes SKIP_DIRS, ignores symlinks, and skips files that vanish or
+     turn unreadable mid-walk.
+@@ -23,5 +23,5 @@ def scan(root):
+                 size = os.path.getsize(path)
+             except OSError:
+                 continue
+-            if size > SIZE_LIMIT_BYTES:
++            if size > size_limit:
+                 yield path, size
+diff --git a/treescan.py b/treescan.py
+index d072034..315347e 100644
+--- a/treescan.py
++++ b/treescan.py
+@@ -11,6 +11,25 @@ import sys
+ import scanner
+ 
+ 
++def parse_size(text):
++    """Parse a size like '500', '500K', '10MB', '1g' into a byte count."""
++    text = text.strip()
++    units = {"": 1, "B": 1, "K": 1024, "M": 1024**2, "G": 1024**3}
++    num = text
++    unit = ""
++    while num and num[-1].isalpha():
++        unit = num[-1].upper() + unit
++        num = num[:-1]
++    unit = unit.rstrip("B") if unit != "B" else unit
++    if unit not in units:
++        raise ValueError(f"unrecognized size suffix: {text!r}")
++    try:
++        value = float(num)
++    except ValueError:
++        raise ValueError(f"invalid size: {text!r}")
++    return int(value * units[unit])
++
++
+ def format_size(n):
+     for unit in ("B", "KB", "MB", "GB"):
+         if n < 1024 or unit == "GB":
+@@ -19,21 +38,54 @@ def format_size(n):
+ 
+ 
+ def main(argv):
+-    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+-        print("usage: treescan.py <directory>", file=sys.stderr)
++    usage = "usage: treescan.py <directory> [--min-size SIZE]"
++    if "-h" in argv or "--help" in argv:
++        print(usage, file=sys.stderr)
++        return 2
++
++    size_limit = scanner.SIZE_LIMIT_BYTES
++    positional = []
++    i = 0
++    while i < len(argv):
++        arg = argv[i]
++        if arg in ("--min-size", "-s"):
++            if i + 1 >= len(argv):
++                print("treescan: --min-size requires a value", file=sys.stderr)
++                return 2
++            try:
++                size_limit = parse_size(argv[i + 1])
++            except ValueError as exc:
++                print(f"treescan: {exc}", file=sys.stderr)
++                return 2
++            i += 2
++        elif arg.startswith("--min-size="):
++            try:
++                size_limit = parse_size(arg.split("=", 1)[1])
++            except ValueError as exc:
++                print(f"treescan: {exc}", file=sys.stderr)
++                return 2
++            i += 1
++        else:
++            positional.append(arg)
++            i += 1
++
++    if len(positional) != 1:
++        print(usage, file=sys.stderr)
+         return 2
+-    root = argv[0]
++    root = positional[0]
+     if not os.path.isdir(root):
+         print(f"treescan: not a directory: {root}", file=sys.stderr)
+         return 2
+ 
+-    results = sorted(scanner.scan(root), key=lambda item: item[1], reverse=True)
++    results = sorted(
++        scanner.scan(root, size_limit=size_limit), key=lambda item: item[1], reverse=True
++    )
+     for path, size in results:
+         print(f"{format_size(size)}\t{path}")
+ 
+     total = sum(size for _, size in results)
+     print(
+-        f"{len(results)} file(s) over {format_size(scanner.SIZE_LIMIT_BYTES)}, "
++        f"{len(results)} file(s) over {format_size(size_limit)}, "
+         f"{format_size(total)} total",
+         file=sys.stderr,
+     )

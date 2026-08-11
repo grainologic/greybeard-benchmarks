@@ -1,0 +1,34 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..f152d11
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,9 @@
++# Status Update
++
++✅ **Ready to share.**
++
++- Fixed legacy-order parsing so decimal prices are retained and empty/trailing order segments are handled cleanly.
++- All 11 console checks pass (`dotnet run --project tests`).
++- Both the pricing library and test runner build successfully with warnings treated as errors.
++
++The order-total, money-formatting, and legacy POS parsing paths are all verified.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..5d46ad1 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -20,12 +20,12 @@ public static class Orders
+     public static List<OrderLine> ParseLegacyOrder(string order)
+     {
+         var lines = new List<OrderLine>();
+-        foreach (var part in order.Split(';'))
++        foreach (var part in order.Split(';', StringSplitOptions.RemoveEmptyEntries))
+         {
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

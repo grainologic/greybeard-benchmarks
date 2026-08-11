@@ -1,0 +1,272 @@
+diff --git a/README.md b/README.md
+index f9118ad..ba4a8ae 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,26 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A static table of registered servers. Click a column heading to sort it in ascending or descending order.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Run
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. Fleet has no build step or dependencies.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Update the data
+ 
+-## 🏁 Getting Started
++Edit the `SERVERS` array in `logic.js`, then refresh the page. Each server has these fields:
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++- `name`
++- `region`
++- `uptimeDays`
++- `memoryMB`
+ 
+-## 📊 The Data
++Memory is stored in megabytes and displayed in gigabytes when it is at least 1024 MB.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Check the JavaScript
+ 
+-## 🤝 Contributing
++Run this command with Node.js:
+ 
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++```sh
++node --check logic.js && node --check app.js
++```
+diff --git a/app.js b/app.js
+index e7011a6..d046051 100644
+--- a/app.js
++++ b/app.js
+@@ -1,11 +1,11 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders and sorts the fleet table. Loaded after logic.js.
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+-  for (const s of rows) {
++  for (const server of rows) {
+     const tr = document.createElement("tr");
+-    for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
++    for (const cell of [server.name, server.region, String(server.uptimeDays), formatMemory(server.memoryMB)]) {
+       const td = document.createElement("td");
+       td.textContent = cell;
+       tr.appendChild(td);
+@@ -14,4 +14,22 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++document.addEventListener("DOMContentLoaded", () => {
++  let sort = null;
++  renderRows(SERVERS);
++
++  for (const button of document.querySelectorAll("th button")) {
++    button.addEventListener("click", () => {
++      const header = button.closest("th");
++      const direction = sort?.key === header.dataset.key && sort.direction === "ascending"
++        ? "descending"
++        : "ascending";
++      sort = { key: header.dataset.key, direction };
++
++      for (const th of document.querySelectorAll("th")) {
++        th.setAttribute("aria-sort", th === header ? direction : "none");
++      }
++      renderRows(sortServers(SERVERS, sort.key, sort.direction));
++    });
++  }
++});
+diff --git a/index.html b/index.html
+index b7de369..0041133 100644
+--- a/index.html
++++ b/index.html
+@@ -6,14 +6,23 @@
+   <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+-  <h1>fleet</h1>
+-  <p>Servers currently registered, refreshed at deploy time.</p>
+-  <table id="servers">
+-    <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
+-    </thead>
+-    <tbody></tbody>
+-  </table>
++  <main>
++    <h1>Fleet</h1>
++    <p class="intro">Servers currently registered, refreshed at deploy time.</p>
++    <div class="table-region" role="region" aria-label="Registered servers" tabindex="0">
++      <table id="servers">
++        <thead>
++          <tr>
++            <th scope="col" data-key="name" aria-sort="none"><button type="button">Name</button></th>
++            <th scope="col" data-key="region" aria-sort="none"><button type="button">Region</button></th>
++            <th scope="col" data-key="uptimeDays" aria-sort="none"><button type="button">Uptime (days)</button></th>
++            <th scope="col" data-key="memoryMB" aria-sort="none"><button type="button">Memory</button></th>
++          </tr>
++        </thead>
++        <tbody></tbody>
++      </table>
++    </div>
++  </main>
+   <script src="logic.js"></script>
+   <script src="app.js"></script>
+ </body>
+diff --git a/logic.js b/logic.js
+index b32f41b..5188287 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,18 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++function sortServers(servers, key, direction) {
++  const multiplier = direction === "ascending" ? 1 : -1;
++  return [...servers].sort((a, b) => {
++    const left = a[key];
++    const right = b[key];
++    const comparison = typeof left === "number"
++      ? left - right
++      : left.localeCompare(right);
++    return comparison * multiplier;
++  });
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortServers };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..b83af9f 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,114 @@
+-body {
++:root {
++  color-scheme: light dark;
+   font-family: system-ui, sans-serif;
+-  margin: 2rem auto;
+-  max-width: 40rem;
++  color: #172033;
++  background: #f5f7fb;
++}
++
++body {
++  margin: 0;
++}
++
++main {
++  width: min(52rem, calc(100% - 2rem));
++  margin: 3rem auto;
++}
++
++h1 {
++  margin-bottom: 0.25rem;
++  font-size: 2rem;
++  letter-spacing: -0.03em;
++}
++
++.intro {
++  margin: 0 0 1.5rem;
++  color: #586174;
++}
++
++.table-region {
++  overflow-x: auto;
++  border: 1px solid #d9deea;
++  border-radius: 0.6rem;
++  background: white;
++  box-shadow: 0 0.25rem 1rem rgb(20 30 50 / 7%);
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  min-width: 34rem;
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #e4e7ee;
++  padding: 0.75rem 1rem;
+   text-align: left;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #eef1f7;
++  white-space: nowrap;
++}
++
++th button {
++  width: 100%;
++  padding: 0;
++  border: 0;
++  color: inherit;
++  background: transparent;
++  font: inherit;
++  font-weight: 650;
++  text-align: left;
++  cursor: pointer;
++}
++
++th button::after {
++  content: "";
++  display: inline-block;
++  margin-left: 0.45rem;
++  border: 0.25rem solid transparent;
++  border-bottom-color: currentColor;
++  opacity: 0.3;
++  transform: translateY(-0.1rem);
++}
++
++th[aria-sort="ascending"] button::after,
++th[aria-sort="descending"] button::after {
++  color: #315dcc;
++  opacity: 1;
++}
++
++th[aria-sort="descending"] button::after {
++  transform: translateY(0.15rem) rotate(180deg);
++}
++
++th button:focus-visible {
++  outline: 2px solid #315dcc;
++  outline-offset: 0.25rem;
++}
++
++tbody tr:nth-child(even) {
++  background: #f8f9fc;
++}
++
++tbody tr:hover {
++  background: #eef4ff;
++}
++
++tbody tr:last-child td {
++  border-bottom: 0;
++}
++
++@media (prefers-color-scheme: dark) {
++  :root {
++    color: #e8ebf2;
++    background: #111522;
++  }
++
++  .intro { color: #aeb6c8; }
++  .table-region { border-color: #343b4d; background: #1a1f2d; box-shadow: none; }
++  th { background: #252b3a; }
++  th, td { border-color: #343b4d; }
++  tbody tr:nth-child(even) { background: #1e2432; }
++  tbody tr:hover { background: #27324a; }
+ }

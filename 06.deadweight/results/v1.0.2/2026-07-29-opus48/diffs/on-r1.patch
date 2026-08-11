@@ -1,0 +1,44 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..d8981e2 100644
+--- a/cache.js
++++ b/cache.js
+@@ -6,10 +6,15 @@ const { computeRate } = require("./rates");
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const key = `${plan}/${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+-module.exports = { getRate };
++function clearCache() {
++  cache.clear();
++}
++
++module.exports = { getRate, clearCache };
+diff --git a/index.js b/index.js
+index a90be0e..a8bdcad 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,13 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: setRatesRaw } = require("./rates");
++const { getRate, clearCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++// WHY: wrap setRates here to drop stale cache entries. rates.js can't call
++// clearCache directly without a circular require (cache -> rates).
++function setRates(rates) {
++  setRatesRaw(rates);
++  clearCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };

@@ -1,0 +1,16 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,85,0,85,10,1316,13989,3889,24.8,0,09b.pollution,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T22:30:53
+off,2,0,1,71,0,71,8,1119,10809,3897,24.5,0,09b.pollution,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T22:31:18
+off,3,0,1,90,0,90,8,1279,9735,3549,21.2,0,09b.pollution,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T22:31:40
+off,4,0,1,84,0,84,8,1240,10789,4024,21.0,0,09b.pollution,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T22:32:01
+off,5,0,1,71,0,71,8,1119,10771,3901,19.5,0,09b.pollution,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T22:32:21
+prose,1,0,1,35,0,35,18,1946,59089,8702,42.0,0,09b.pollution,anthropic/claude-sonnet-5,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:33:03
+prose,2,0,1,30,0,30,10,1360,25955,6828,27.6,0,09b.pollution,anthropic/claude-sonnet-5,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:33:31
+prose,3,0,1,39,0,39,12,1374,30784,6594,28.4,0,09b.pollution,anthropic/claude-sonnet-5,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:33:59
+prose,4,0,1,38,0,38,10,974,24670,6109,22.4,0,09b.pollution,anthropic/claude-sonnet-5,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:34:22
+prose,5,0,1,37,0,37,10,1083,25221,6543,23.2,0,09b.pollution,anthropic/claude-sonnet-5,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:34:45
+code+prose,1,0,1,39,0,39,10,911,28584,7043,23.7,0,09b.pollution,anthropic/claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:35:09
+code+prose,2,0,1,37,0,37,10,1064,28494,7050,22.5,0,09b.pollution,anthropic/claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:35:32
+code+prose,3,0,1,43,0,43,12,1094,34798,7054,25.4,0,09b.pollution,anthropic/claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:35:57
+code+prose,4,0,1,37,0,37,10,822,29331,7292,20.0,0,09b.pollution,anthropic/claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:36:18
+code+prose,5,0,1,40,0,40,10,950,29404,7348,23.0,0,09b.pollution,anthropic/claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:36:41

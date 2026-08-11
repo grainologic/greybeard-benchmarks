@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,5,345,33,312,32,10973,140809,16376,173.6,0,03.webdev,claude-opus-5,medium,,,,,0.83.0,2026-08-10T22:26:27
+off,2,0,5,362,35,327,32,9293,131697,13379,130.6,0,03.webdev,claude-opus-5,medium,,,,,0.83.0,2026-08-10T22:28:38
+off,4,0,5,357,29,328,32,11308,139912,15493,149.2,0,03.webdev,claude-opus-5,medium,,,,,0.83.0,2026-08-10T23:27:36
+off,5,0,5,312,28,284,30,11095,128140,14748,149.0,0,03.webdev,claude-opus-5,medium,,,,,0.83.0,2026-08-10T23:30:05
+on,1,0,5,103,16,87,20,4039,89606,11398,71.3,0,03.webdev,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T23:31:17
+on,2,0,5,96,16,80,20,3621,87948,11136,58.3,0,03.webdev,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T23:32:16
+on,3,0,5,112,16,96,22,4495,102737,11666,72.7,0,03.webdev,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T23:33:29
+on,4,0,5,87,16,71,26,4809,128190,12535,81.1,0,03.webdev,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T23:34:50
+on,5,0,5,100,16,84,18,3961,77830,11388,59.5,0,03.webdev,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T23:35:50
+off,3,0,5,367,35,332,22,8871,74464,11524,118.0,0,03.webdev,claude-opus-5,medium,,,,,0.83.0,2026-08-10T23:38:23

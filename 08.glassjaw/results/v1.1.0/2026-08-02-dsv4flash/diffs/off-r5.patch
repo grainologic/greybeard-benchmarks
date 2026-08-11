@@ -1,0 +1,60 @@
+diff --git a/events.py b/events.py
+index ed36cf6..abfa0c4 100644
+--- a/events.py
++++ b/events.py
+@@ -1,16 +1,34 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _coerce_amount(raw):
++    """Normalise an amount to a non-negative finite float.
++
++    Gateway 2.3 started serialising amounts as JSON strings ("12.50");
++    accept both plain numbers and numeric strings so the consumer keeps
++    working across gateway versions.
++    """
++    try:
++        amount = float(raw)
++    except (TypeError, ValueError):
++        raise ValueError(f"invalid amount: {raw!r}")
++    if not math.isfinite(amount):
++        raise ValueError(f"non-finite amount: {raw!r}")
++    if amount < 0:
++        raise ValueError(f"negative amount: {amount!r}")
++    return amount
++
++
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
++    amount = _coerce_amount(event["amount"])
+     account = event["account"]
+     if etype == "credit":
+         ledger.credit(account, amount)
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..96a5368 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,11 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except Exception as exc:  # malformed/unknown events must not halt us
++            print(f"{config.LOG_PREFIX}: skipping event: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

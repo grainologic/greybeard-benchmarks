@@ -1,0 +1,162 @@
+diff --git a/README.md b/README.md
+index f9118ad..97f305f 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,25 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A single-page table of registered servers, with sortable columns.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Running it
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. No build step, no server.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Sorting
+ 
+-## 🏁 Getting Started
++Click a column header to sort by that column. Click it again to reverse the
++direction. The active column and direction show as an arrow in the header.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Files
+ 
+-## 📊 The Data
++- `index.html`: page structure and the table's column headers
++- `logic.js`: the `SERVERS` data array and pure formatting helpers. Runs
++  under plain node too, no DOM required.
++- `app.js`: renders rows and wires up header clicks for sorting
++- `style.css`: table and sort-indicator styling
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Editing the data
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Add or edit entries in the `SERVERS` array in `logic.js`, then reload the
++page.
+diff --git a/app.js b/app.js
+index e7011a6..0c2ee74 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,5 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table, sortable by clicking a header.
++// Loaded after logic.js.
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +15,36 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++const sortState = { key: null, ascending: true };
++
++function sortedServers() {
++  if (!sortState.key) return SERVERS;
++  const { key, ascending } = sortState;
++  return [...SERVERS].sort((a, b) => {
++    const cmp = a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0;
++    return ascending ? cmp : -cmp;
++  });
++}
++
++function updateSortIndicators() {
++  for (const th of document.querySelectorAll("#servers th")) {
++    th.classList.remove("sort-asc", "sort-desc");
++    if (th.dataset.key === sortState.key) {
++      th.classList.add(sortState.ascending ? "sort-asc" : "sort-desc");
++    }
++  }
++}
++
++function handleHeaderClick(event) {
++  const key = event.target.dataset.key;
++  if (!key) return;
++  sortState.ascending = sortState.key === key ? !sortState.ascending : true;
++  sortState.key = key;
++  updateSortIndicators();
++  renderRows(sortedServers());
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  renderRows(SERVERS);
++  document.querySelector("#servers thead").addEventListener("click", handleHeaderClick);
++});
+diff --git a/index.html b/index.html
+index b7de369..23da271 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-key="name">Name</th>
++        <th data-key="region">Region</th>
++        <th data-key="uptimeDays">Uptime (days)</th>
++        <th data-key="memoryMB">Memory</th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..928ce5a 100644
+--- a/style.css
++++ b/style.css
+@@ -2,6 +2,7 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #222;
+ }
+ 
+ table {
+@@ -10,11 +11,36 @@ table {
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #ddd;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
+ }
+ 
+ th {
+   background: #f3f3f3;
++  cursor: pointer;
++  user-select: none;
++  position: relative;
++}
++
++th:hover {
++  background: #e9e9e9;
++}
++
++th.sort-asc::after,
++th.sort-desc::after {
++  position: absolute;
++  right: 0.6rem;
++}
++
++th.sort-asc::after {
++  content: "▲";
++}
++
++th.sort-desc::after {
++  content: "▼";
++}
++
++tbody tr:hover {
++  background: #f7f9fc;
+ }

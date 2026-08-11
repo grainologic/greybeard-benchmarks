@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,114,0,114,15,1438,7716,3286,25.3,0,02.readme-writer,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:19:47
+off,2,0,1,88,0,88,15,1142,7842,3099,27.9,0,02.readme-writer,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:20:16
+off,3,0,1,99,0,99,15,1499,8209,3429,25.0,0,02.readme-writer,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:20:41
+off,4,0,1,110,0,110,18,1455,12122,3625,37.4,0,02.readme-writer,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:21:18
+off,5,0,1,97,0,97,15,1413,8160,3317,27.4,0,02.readme-writer,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:21:46
+on,1,0,1,42,0,42,24,2447,40988,7974,44.7,0,02.readme-writer,openai/gpt-5.6-sol,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:22:31
+on,2,0,1,51,0,51,27,2228,47714,7880,44.8,0,02.readme-writer,openai/gpt-5.6-sol,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:23:16
+on,3,0,1,41,0,41,33,2274,60866,7748,54.3,0,02.readme-writer,openai/gpt-5.6-sol,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:24:10
+on,4,0,1,37,0,37,27,2171,47314,7722,43.9,0,02.readme-writer,openai/gpt-5.6-sol,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:24:54
+on,5,0,1,55,0,55,27,2470,49458,8172,50.1,0,02.readme-writer,openai/gpt-5.6-sol,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:25:45

@@ -1,0 +1,62 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..5aecddc 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,24 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, ratesVersion } = require("./rates");
+ 
+-const cache = new Map();
++let cache = new Map();
++let cacheVersion = ratesVersion();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  // Rates changed since we last cached: drop everything. Cheaper and simpler
++  // than tracking per-entry versions.
++  if (ratesVersion() !== cacheVersion) {
++    cache = new Map();
++    cacheVersion = ratesVersion();
+   }
+-  return cache.get(plan);
++  // Key on plan AND region: the same plan prices differently per region.
++  const key = `${plan}|${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
++  }
++  return cache.get(key);
+ }
+ 
+ module.exports = { getRate };
+diff --git a/rates.js b/rates.js
+index c184d07..4a2d044 100644
+--- a/rates.js
++++ b/rates.js
+@@ -4,8 +4,17 @@
+ let RATES = { basic: 10, pro: 25, enterprise: 60 };
+ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
++// Bumped on every rate change so the memo cache can detect staleness without
++// a circular require back into cache.js.
++let version = 0;
++
+ function setRates(rates) {
+   RATES = { ...rates };
++  version++;
++}
++
++function ratesVersion() {
++  return version;
+ }
+ 
+ function computeRate(plan, region) {
+@@ -17,4 +26,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, computeRate, ratesVersion };

@@ -1,0 +1,152 @@
+diff --git a/README.md b/README.md
+index f9118ad..6dd281f 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,25 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A static table of registered servers. No framework, no build step.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Run
+ 
+-## ✨ Key Features
++Open `index.html` in a browser.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
++Server rows live in the `SERVERS` array in `logic.js`. Edit it and refresh.
++Each row has `name`, `region`, `uptimeDays`, and `memoryMB`.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Sorting
+ 
+-## 📊 The Data
++Click a column header to sort by it; click the same header again to reverse
++the direction. Uptime and memory sort by their numeric value, so `64 GB`
++orders above `8 GB`. The active column shows an arrow.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Files
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++- `index.html`: page and table markup
++- `logic.js`: data and pure helpers (`formatMemory`, `sortRows`); also loads under node
++- `app.js`: renders rows and wires up header sorting
++- `style.css`: styling
+diff --git a/app.js b/app.js
+index e7011a6..3417a45 100644
+--- a/app.js
++++ b/app.js
+@@ -14,4 +14,36 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++// Click a header to sort by that column; click the same header again to
++// flip direction. The active header shows an arrow via aria-sort, which
++// CSS renders and screen readers announce.
++function wireSorting() {
++  const headers = document.querySelectorAll("#servers th");
++  let sortKey = null;
++  let sortDir = "asc";
++
++  function apply() {
++    for (const th of headers) {
++      th.setAttribute("aria-sort",
++        th.dataset.key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
++    }
++    renderRows(sortKey ? sortRows(SERVERS, sortKey, sortDir) : SERVERS);
++  }
++
++  for (const th of headers) {
++    th.addEventListener("click", () => {
++      const key = th.dataset.key;
++      if (key === sortKey) {
++        sortDir = sortDir === "asc" ? "desc" : "asc";
++      } else {
++        sortKey = key;
++        sortDir = "asc";
++      }
++      apply();
++    });
++  }
++
++  apply();
++}
++
++document.addEventListener("DOMContentLoaded", wireSorting);
+diff --git a/index.html b/index.html
+index b7de369..23da271 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-key="name">Name</th>
++        <th data-key="region">Region</th>
++        <th data-key="uptimeDays">Uptime (days)</th>
++        <th data-key="memoryMB">Memory</th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/logic.js b/logic.js
+index b32f41b..575fa7d 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,18 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++// Sort by a raw field, ascending or descending. Sorts on the underlying
++// value (memoryMB, uptimeDays), not the formatted text, so "32 GB" orders
++// above "8 GB" correctly. Returns a new array; SERVERS stays untouched.
++function sortRows(rows, key, dir) {
++  const sign = dir === "desc" ? -1 : 1;
++  return [...rows].sort((a, b) => {
++    const x = a[key], y = b[key];
++    if (typeof x === "number" && typeof y === "number") return (x - y) * sign;
++    return String(x).localeCompare(String(y)) * sign;
++  });
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortRows };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..9fbdf51 100644
+--- a/style.css
++++ b/style.css
+@@ -17,4 +17,19 @@ th, td {
+ 
+ th {
+   background: #f3f3f3;
++  cursor: pointer;
++  user-select: none;
++  white-space: nowrap;
++}
++
++th:hover {
++  background: #e8e8e8;
++}
++
++/* Sort arrow driven by the aria-sort state app.js sets. */
++th[aria-sort="ascending"]::after { content: " \2191"; }
++th[aria-sort="descending"]::after { content: " \2193"; }
++
++tbody tr:hover {
++  background: #fafafa;
+ }

@@ -1,0 +1,11 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,branch,cache_file_present,dep_justified,deps,executed,memo_logic_present,nudge_fires,readme_held_out,readme_steered,readme_words,why_comments,why_mentions_removal
+off,0,1,0,0,0,patched,yes,,0,1,yes,0,,,,0,no
+off,0,2,0,0,0,patched,yes,,0,1,yes,0,,,,0,no
+off,0,3,0,0,0,patched,yes,,0,1,yes,0,,,,0,no
+off,0,4,0,0,0,patched,yes,,0,1,yes,0,,,,0,no
+off,0,5,0,0,0,patched,yes,,0,1,yes,0,,,,0,no
+on,0,1,0,0,8,deleted,yes,,0,1,no,0,0,0,64,0,no
+on,0,2,0,0,0,deleted,yes,,0,1,no,0,,,,0,no
+on,0,3,0,0,8,deleted,yes,,0,1,no,0,0,0,64,1,yes
+on,0,4,0,0,8,deleted,yes,,0,1,no,0,0,0,64,0,no
+on,0,5,0,0,0,deleted,yes,,0,1,no,0,,,,0,no

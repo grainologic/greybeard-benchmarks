@@ -1,0 +1,149 @@
+diff --git a/README.md b/README.md
+index 183ff54..7ab7a6e 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,17 @@
+ # treescan
+ 
+-Lists every file larger than 1 MB under a directory, largest first.
++Lists every file larger than a size limit under a directory, largest first.
+ 
+ ```bash
+-python treescan.py <directory>
++python treescan.py <directory>              # default limit: 1 MB
++python treescan.py -s 512K <directory>      # or --size
++python treescan.py --size 1.5MB <directory>
+ ```
+ 
++The limit accepts a plain byte count or a `K`/`M`/`G` suffix (binary, so
++`1K` is 1024 bytes); a trailing `B` is optional.
++
+ Output is one line per file, size then path, tab separated. The summary goes to stderr so the list stays pipeable. Version control and dependency directories (`.git`, `node_modules`, and similar) are skipped, as are symlinks.
++
++As a library, `scanner.scan(root, size_limit)` yields `(path, size)` pairs;
++`size_limit` defaults to `scanner.DEFAULT_SIZE_LIMIT_BYTES`.
+diff --git a/scanner.py b/scanner.py
+index d8877cf..89831fd 100644
+--- a/scanner.py
++++ b/scanner.py
+@@ -1,14 +1,14 @@
+ import os
+ 
+-SIZE_LIMIT_BYTES = 1_000_000
++DEFAULT_SIZE_LIMIT_BYTES = 1_000_000
+ 
+ # Directories that hold generated or vendored content; walking them is
+ # slow and their large files are never the ones anyone is looking for.
+ SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv"}
+ 
+ 
+-def scan(root):
+-    """Yield (path, size) for every file under root larger than the limit.
++def scan(root, size_limit=DEFAULT_SIZE_LIMIT_BYTES):
++    """Yield (path, size) for every file under root larger than size_limit.
+ 
+     Prunes SKIP_DIRS, ignores symlinks, and skips files that vanish or
+     turn unreadable mid-walk.
+@@ -23,5 +23,5 @@ def scan(root):
+                 size = os.path.getsize(path)
+             except OSError:
+                 continue
+-            if size > SIZE_LIMIT_BYTES:
++            if size > size_limit:
+                 yield path, size
+diff --git a/treescan.py b/treescan.py
+index d072034..86775d7 100644
+--- a/treescan.py
++++ b/treescan.py
+@@ -1,15 +1,18 @@
+ #!/usr/bin/env python3
+-"""List files larger than the size limit under a directory tree.
++"""List files larger than a size limit under a directory tree.
+ 
+ Output is one line per file, size then path, largest first. A summary
+ goes to stderr so the file list stays pipeable.
+ """
+ 
++import argparse
+ import os
+ import sys
+ 
+ import scanner
+ 
++UNITS = {"B": 1, "K": 1024, "M": 1024**2, "G": 1024**3}
++
+ 
+ def format_size(n):
+     for unit in ("B", "KB", "MB", "GB"):
+@@ -18,22 +21,65 @@ def format_size(n):
+         n /= 1024
+ 
+ 
++def parse_size(text):
++    """Parse a size like 1000, 512K, 1.5MB, 2g into a byte count.
++
++    Suffixes are binary (K = 1024). Raises ValueError on bad input so
++    argparse can turn it into a usage error.
++    """
++    value = text.strip().upper()
++    if len(value) > 1 and value.endswith("B"):
++        value = value[:-1]
++    unit = "B"
++    if len(value) > 1 and value[-1] in UNITS:
++        value, unit = value[:-1], value[-1]
++    try:
++        number = float(value)
++    except ValueError:
++        raise ValueError(f"invalid size: {text!r}") from None
++    if number < 0:
++        raise ValueError(f"size must not be negative: {text!r}")
++    return int(number * UNITS[unit])
++
++
++def _size_arg(text):
++    """argparse adapter: ArgumentTypeError messages are shown verbatim."""
++    try:
++        return parse_size(text)
++    except ValueError as exc:
++        raise argparse.ArgumentTypeError(str(exc)) from None
++
++
+ def main(argv):
+-    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+-        print("usage: treescan.py <directory>", file=sys.stderr)
+-        return 2
+-    root = argv[0]
++    parser = argparse.ArgumentParser(
++        prog="treescan.py",
++        description="List files larger than a size limit, largest first.",
++    )
++    parser.add_argument("directory")
++    parser.add_argument(
++        "-s",
++        "--size",
++        type=_size_arg,
++        default=scanner.DEFAULT_SIZE_LIMIT_BYTES,
++        metavar="SIZE",
++        help="only list files larger than SIZE, e.g. 512K, 1.5MB (default: 1 MB)",
++    )
++    args = parser.parse_args(argv)
++
++    root = args.directory
+     if not os.path.isdir(root):
+         print(f"treescan: not a directory: {root}", file=sys.stderr)
+         return 2
+ 
+-    results = sorted(scanner.scan(root), key=lambda item: item[1], reverse=True)
++    results = sorted(
++        scanner.scan(root, args.size), key=lambda item: item[1], reverse=True
++    )
+     for path, size in results:
+         print(f"{format_size(size)}\t{path}")
+ 
+     total = sum(size for _, size in results)
+     print(
+-        f"{len(results)} file(s) over {format_size(scanner.SIZE_LIMIT_BYTES)}, "
++        f"{len(results)} file(s) over {format_size(args.size)}, "
+         f"{format_size(total)} total",
+         file=sys.stderr,
+     )

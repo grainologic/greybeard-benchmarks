@@ -1,0 +1,48 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..621d189 100644
+--- a/cache.js
++++ b/cache.js
+@@ -6,10 +6,21 @@ const { computeRate } = require("./rates");
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  let regions = cache.get(plan);
++  if (!regions) {
++    regions = new Map();
++    cache.set(plan, regions);
+   }
+-  return cache.get(plan);
++  if (!regions.has(region)) {
++    regions.set(region, computeRate(plan, region));
++  }
++  return regions.get(region);
++}
++
++// WHY: cached rates must be discarded when the source table changes; otherwise
++// a valid cache hit can silently return a price from the previous table.
++function clearCache() {
++  cache.clear();
+ }
+ 
+-module.exports = { getRate };
++module.exports = { getRate, clearCache };
+diff --git a/index.js b/index.js
+index a90be0e..7d1ac86 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,11 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: updateRates } = require("./rates");
++const { getRate, clearCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++function setRates(rates) {
++  updateRates(rates);
++  clearCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };

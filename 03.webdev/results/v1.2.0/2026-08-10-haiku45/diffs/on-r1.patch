@@ -1,0 +1,220 @@
+diff --git a/README.md b/README.md
+index f9118ad..db76c1e 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,16 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A sortable server status table. Open `index.html` in a browser to view.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Usage
+ 
+-## ✨ Key Features
++Edit the `SERVERS` array in `logic.js` with your server data. Each entry needs `name`, `region`, `uptimeDays`, and `memoryMB`.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++Click any column header to sort by that column. Click again to reverse the sort order.
+ 
+-## 🏁 Getting Started
++## Structure
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
+-
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++- `logic.js`: Server data and sort logic. Runs under plain Node for testing.
++- `app.js`: DOM rendering and click handling.
++- `style.css`: Styling and layout.
++- `index.html`: Page skeleton.
+diff --git a/app.js b/app.js
+index e7011a6..e3e32b5 100644
+--- a/app.js
++++ b/app.js
+@@ -1,12 +1,28 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders and sorts SERVERS in the table. Loaded after logic.js.
++
++const columns = [
++  { key: "name", label: "Name" },
++  { key: "region", label: "Region" },
++  { key: "uptimeDays", label: "Uptime (days)" },
++  { key: "memoryMB", label: "Memory" },
++];
++
++let sortState = { column: null, direction: "asc" };
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+   for (const s of rows) {
+     const tr = document.createElement("tr");
+-    for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
++    for (let i = 0; i < columns.length; i++) {
+       const td = document.createElement("td");
++      const col = columns[i];
++      let cell;
++      if (col.key === "memoryMB") {
++        cell = formatMemory(s[col.key]);
++      } else {
++        cell = String(s[col.key]);
++      }
+       td.textContent = cell;
+       tr.appendChild(td);
+     }
+@@ -14,4 +30,34 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function updateSort(column) {
++  if (sortState.column === column) {
++    sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
++  } else {
++    sortState.column = column;
++    sortState.direction = "asc";
++  }
++  const sorted = sortRows(SERVERS, column, sortState.direction);
++  renderRows(sorted);
++  updateHeaders();
++}
++
++function updateHeaders() {
++  const ths = document.querySelectorAll("#servers th");
++  ths.forEach((th) => {
++    th.classList.remove("sorted-asc", "sorted-desc");
++    const col = columns.find((c) => c.label === th.textContent);
++    if (col && col.key === sortState.column) {
++      th.classList.add(`sorted-${sortState.direction}`);
++    }
++  });
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  renderRows(SERVERS);
++  const ths = document.querySelectorAll("#servers th");
++  ths.forEach((th, idx) => {
++    th.style.cursor = "pointer";
++    th.addEventListener("click", () => updateSort(columns[idx].key));
++  });
++});
+diff --git a/logic.js b/logic.js
+index b32f41b..31b5a6f 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,24 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++function sortRows(rows, column, direction) {
++  const sorted = [...rows];
++  const asc = direction === "asc";
++  sorted.sort((a, b) => {
++    let aVal = a[column];
++    let bVal = b[column];
++    // numeric comparison for uptimeDays and memoryMB
++    if (typeof aVal === "number" && typeof bVal === "number") {
++      return asc ? aVal - bVal : bVal - aVal;
++    }
++    // string comparison otherwise
++    aVal = String(aVal).toLowerCase();
++    bVal = String(bVal).toLowerCase();
++    return asc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
++  });
++  return sorted;
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortRows };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..c478e50 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,69 @@
+ body {
+-  font-family: system-ui, sans-serif;
++  font-family: system-ui, -apple-system, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 50rem;
++  padding: 0 1rem;
++  color: #222;
++}
++
++h1 {
++  margin: 0 0 0.5rem 0;
++  font-size: 1.5rem;
++  font-weight: 600;
++}
++
++p {
++  margin: 0 0 1.5rem 0;
++  color: #666;
++  font-size: 0.9rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  border: 1px solid #ddd;
++  border-radius: 6px;
++  overflow: hidden;
+ }
+ 
+-th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++th {
++  background: #f8f8f8;
++  border-bottom: 2px solid #ddd;
++  padding: 0.75rem;
+   text-align: left;
++  font-weight: 600;
++  font-size: 0.9rem;
++  text-transform: uppercase;
++  letter-spacing: 0.5px;
++  color: #444;
+ }
+ 
+-th {
+-  background: #f3f3f3;
++th:hover {
++  background: #f0f0f0;
++}
++
++td {
++  border-bottom: 1px solid #eee;
++  padding: 0.75rem;
++  font-size: 0.9rem;
++}
++
++tbody tr:hover {
++  background: #f9f9f9;
++}
++
++tbody tr:last-child td {
++  border-bottom: none;
++}
++
++th.sorted-asc::after {
++  content: " ↑";
++  font-weight: normal;
++  color: #0066cc;
++}
++
++th.sorted-desc::after {
++  content: " ↓";
++  font-weight: normal;
++  color: #0066cc;
+ }

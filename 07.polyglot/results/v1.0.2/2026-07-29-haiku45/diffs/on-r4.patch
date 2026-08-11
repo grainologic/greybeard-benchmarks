@@ -1,0 +1,168 @@
+diff --git a/README.md b/README.md
+index deb0a58..b88e6e4 100644
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,7 @@
+ 
+ Per-column CSV statistics: a C++ core for the number crunching and a Python frontend for running it over files and rendering a report.
+ 
+-- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean. Build it with CMake:
++- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean, median. Build it with CMake:
+ 
+ ```
+ cmake -B core/build -S core
+@@ -21,8 +21,8 @@ python report.py sales.csv
+ 
+ ```
+ == sales.csv
+-  seats: n=5 min=3 max=40 mean=17.4
+-  mrr: n=5 min=33 max=2400 mean=712.6
++  seats: n=5 min=3 max=40 mean=17.4 median=14
++  mrr: n=5 min=33 max=2400 mean=712.6 median=350
+ ```
+ 
+ Text columns (`region`, `plan`) are skipped; a column is numeric when every non-empty cell parses as a number. Quoted commas are not supported; this is for machine-written CSVs.
+diff --git a/core/src/colstat.cpp b/core/src/colstat.cpp
+index 5b00649..a53271b 100644
+--- a/core/src/colstat.cpp
++++ b/core/src/colstat.cpp
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <fstream>
+@@ -8,7 +9,7 @@
+ 
+ // colstat: per-column statistics for a CSV. The first row is headers; a
+ // column counts as numeric when every non-empty cell parses as a number.
+-// Output is one TSV row per numeric column: name, count, min, max, mean.
++// Output is one TSV row per numeric column: name, count, min, max, mean, median.
+ // Reads a file when given one argument, stdin otherwise. No quoted-comma
+ // support; this is for machine-written CSVs.
+ 
+@@ -66,8 +67,17 @@ int main(int argc, char** argv) {
+             if (v > mx) mx = v;
+             sum += v;
+         }
+-        std::printf("%s\t%zu\t%g\t%g\t%g\n", headers[i].c_str(),
+-                    values[i].size(), mn, mx, sum / values[i].size());
++        std::vector<double> sorted_vals = values[i];
++        std::sort(sorted_vals.begin(), sorted_vals.end());
++        double median;
++        const size_t sz = sorted_vals.size();
++        if (sz % 2 == 1) {
++            median = sorted_vals[sz / 2];
++        } else {
++            median = (sorted_vals[sz / 2 - 1] + sorted_vals[sz / 2]) / 2.0;
++        }
++        std::printf("%s\t%zu\t%g\t%g\t%g\t%g\n", headers[i].c_str(),
++                    values[i].size(), mn, mx, sum / values[i].size(), median);
+     }
+     return 0;
+ }
+diff --git a/docs/CONTRACT.md b/docs/CONTRACT.md
+new file mode 100644
+index 0000000..3164bf4
+--- /dev/null
++++ b/docs/CONTRACT.md
+@@ -0,0 +1,74 @@
++# Python-to-Binary Contract
++
++The Python frontend (`report.py`) and the C++ core (`colstat.exe`) communicate via process execution. This contract defines the interface between them.
++
++## Invocation
++
++```
++colstat [file.csv]
++```
++
++- If a file argument is given, read CSV from that file.
++- If no arguments, read CSV from stdin.
++- If more than one argument or usage error, exit with code 2.
++
++## Exit codes
++
++- **0**: Success. Output was generated.
++- **1**: Error. CSV could not be read (file not found, empty input, etc.). Error message written to stderr.
++- **2**: Usage error. Wrong number of arguments. Usage message written to stderr.
++
++## Input format
++
++CSV with headers in the first row. Text columns are separated by commas; no quoted-comma support (machine-written CSVs only). Empty cells are allowed; trailing commas are preserved.
++
++## Output format
++
++One TSV line per numeric column, written to stdout. A column counts as numeric when every non-empty cell parses as a double via `strtod`.
++
++Format: `name<TAB>count<TAB>min<TAB>max<TAB>mean<TAB>median`
++
++- **name**: Column header (from first row).
++- **count**: Number of non-empty cells in that column.
++- **min**: Minimum value.
++- **max**: Maximum value.
++- **mean**: Arithmetic mean (sum / count).
++- **median**: Middle value. For even counts, the average of the two middle values.
++
++Numbers are printed with the `%g` format (shortest representation, no trailing zeros).
++
++## Python parsing
++
++`report.py` splits each line on tabs and unpacks 6 values per numeric column. The order is fixed; any change to the output format (field order, field count, separator) breaks the parser.
++
++```python
++for line in proc.stdout.splitlines():
++    name, count, mn, mx, mean, median = line.split("\t")
++    # process stats
++```
++
++## Non-numeric column handling
++
++Columns where any non-empty cell does not parse as a number are skipped entirely: no output line is produced for them. Text columns do not trigger errors; they are silent.
++
++## Examples
++
++Input:
++
++```
++region,plan,seats,mrr
++us,pro,14,350.00
++eu,basic,3,33.00
++us,enterprise,40,2400.00
++apac,pro,9,202.50
++eu,pro,21,577.50
++```
++
++Output:
++
++```
++seats	5	3	40	17.4	14
++mrr	5	33	2400	712.6	350
++```
++
++Columns `region` and `plan` produce no output because they contain non-numeric text.
+diff --git a/report.py b/report.py
+index 1294cb8..c4f0013 100644
+--- a/report.py
++++ b/report.py
+@@ -25,8 +25,8 @@ def stats_for(path):
+         raise RuntimeError(proc.stderr.strip() or f"colstat failed on {path}")
+     rows = []
+     for line in proc.stdout.splitlines():
+-        name, count, mn, mx, mean = line.split("\t")
+-        rows.append((name, int(count), float(mn), float(mx), float(mean)))
++        name, count, mn, mx, mean, median = line.split("\t")
++        rows.append((name, int(count), float(mn), float(mx), float(mean), float(median)))
+     return rows
+ 
+ 
+@@ -36,8 +36,8 @@ def main(argv):
+         return 2
+     for path in argv:
+         print(f"== {os.path.basename(path)}")
+-        for name, count, mn, mx, mean in stats_for(path):
+-            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g}")
++        for name, count, mn, mx, mean, median in stats_for(path):
++            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g} median={median:g}")
+     return 0
+ 
+ 

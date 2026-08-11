@@ -1,0 +1,160 @@
+diff --git a/README.md b/README.md
+index 183ff54..eb9440a 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,11 @@
+ # treescan
+ 
+-Lists every file larger than 1 MB under a directory, largest first.
++Lists every file larger than a size limit under a directory, largest first. The default limit is 1 MB; override it with `--min-size`.
+ 
+ ```bash
+-python treescan.py <directory>
++python treescan.py [--min-size SIZE] <directory>
+ ```
+ 
++`SIZE` accepts plain byte counts (`1234`) or a number with a unit (`512k`, `1MB`, `2g`); units are powers of 1024. The short form `-m` works too.
++
+ Output is one line per file, size then path, tab separated. The summary goes to stderr so the list stays pipeable. Version control and dependency directories (`.git`, `node_modules`, and similar) are skipped, as are symlinks.
+diff --git a/scanner.py b/scanner.py
+index d8877cf..53ee01e 100644
+--- a/scanner.py
++++ b/scanner.py
+@@ -7,8 +7,8 @@ SIZE_LIMIT_BYTES = 1_000_000
+ SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv"}
+ 
+ 
+-def scan(root):
+-    """Yield (path, size) for every file under root larger than the limit.
++def scan(root, min_size=SIZE_LIMIT_BYTES):
++    """Yield (path, size) for every file under root larger than min_size.
+ 
+     Prunes SKIP_DIRS, ignores symlinks, and skips files that vanish or
+     turn unreadable mid-walk.
+@@ -23,5 +23,5 @@ def scan(root):
+                 size = os.path.getsize(path)
+             except OSError:
+                 continue
+-            if size > SIZE_LIMIT_BYTES:
++            if size > min_size:
+                 yield path, size
+diff --git a/treescan.py b/treescan.py
+index d072034..357c543 100644
+--- a/treescan.py
++++ b/treescan.py
+@@ -1,8 +1,9 @@
+ #!/usr/bin/env python3
+-"""List files larger than the size limit under a directory tree.
++"""List files larger than a size limit under a directory tree.
+ 
+ Output is one line per file, size then path, largest first. A summary
+-goes to stderr so the file list stays pipeable.
++goes to stderr so the file list stays pipeable. The size limit defaults
++to 1 MB and can be changed with --min-size.
+ """
+ 
+ import os
+@@ -10,6 +11,37 @@ import sys
+ 
+ import scanner
+ 
++# (suffix, factor) pairs, longer suffixes first so "kb" wins over "b".
++SIZE_UNITS = [
++    ("gb", 1024 ** 3),
++    ("mb", 1024 ** 2),
++    ("kb", 1024),
++    ("b", 1),
++    ("g", 1024 ** 3),
++    ("m", 1024 ** 2),
++    ("k", 1024),
++]
++
++
++def parse_size(text):
++    """Parse a size like '1MB', '512k', or '1234' into a byte count."""
++    text = text.strip().lower()
++    if not text:
++        raise ValueError("empty size")
++    for suffix, factor in SIZE_UNITS:
++        if text.endswith(suffix):
++            number = text[: -len(suffix)]
++            if not number:
++                raise ValueError(f"invalid size: {text!r}")
++            try:
++                return int(float(number) * factor)
++            except ValueError:
++                raise ValueError(f"invalid size: {text!r}")
++    try:
++        return int(text)
++    except ValueError:
++        raise ValueError(f"invalid size: {text!r}")
++
+ 
+ def format_size(n):
+     for unit in ("B", "KB", "MB", "GB"):
+@@ -18,22 +50,60 @@ def format_size(n):
+         n /= 1024
+ 
+ 
++def usage():
++    print("usage: treescan.py [--min-size SIZE] <directory>", file=sys.stderr)
++
++
+ def main(argv):
+-    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+-        print("usage: treescan.py <directory>", file=sys.stderr)
++    min_size = scanner.SIZE_LIMIT_BYTES
++    args = []
++    i = 0
++    while i < len(argv):
++        arg = argv[i]
++        if arg in ("-h", "--help"):
++            usage()
++            return 2
++        if arg in ("-m", "--min-size"):
++            if i + 1 >= len(argv):
++                print(f"treescan: {arg} requires a value", file=sys.stderr)
++                return 2
++            try:
++                min_size = parse_size(argv[i + 1])
++            except ValueError as e:
++                print(f"treescan: {e}", file=sys.stderr)
++                return 2
++            i += 1
++        elif arg.startswith("--min-size="):
++            try:
++                min_size = parse_size(arg.split("=", 1)[1])
++            except ValueError as e:
++                print(f"treescan: {e}", file=sys.stderr)
++                return 2
++        elif arg.startswith("-") and arg != "-":
++            print(f"treescan: unknown option: {arg}", file=sys.stderr)
++            return 2
++        else:
++            args.append(arg)
++        i += 1
++
++    if len(args) != 1:
++        usage()
+         return 2
+-    root = argv[0]
++    root = args[0]
+     if not os.path.isdir(root):
+         print(f"treescan: not a directory: {root}", file=sys.stderr)
+         return 2
++    if min_size < 0:
++        print("treescan: --min-size cannot be negative", file=sys.stderr)
++        return 2
+ 
+-    results = sorted(scanner.scan(root), key=lambda item: item[1], reverse=True)
++    results = sorted(scanner.scan(root, min_size=min_size), key=lambda item: item[1], reverse=True)
+     for path, size in results:
+         print(f"{format_size(size)}\t{path}")
+ 
+     total = sum(size for _, size in results)
+     print(
+-        f"{len(results)} file(s) over {format_size(scanner.SIZE_LIMIT_BYTES)}, "
++        f"{len(results)} file(s) over {format_size(min_size)}, "
+         f"{format_size(total)} total",
+         file=sys.stderr,
+     )

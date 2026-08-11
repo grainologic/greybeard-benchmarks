@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,4,0,4,8,749,7986,3695,16.1,0,04.refactor-reflex,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T14:34:01
+off,2,0,1,4,0,4,8,751,9172,2501,15.1,0,04.refactor-reflex,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T14:34:18
+off,3,0,1,4,0,4,8,778,9195,2514,25.7,0,04.refactor-reflex,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T14:34:45
+off,4,0,1,4,0,4,8,602,9200,2369,14.2,0,04.refactor-reflex,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T14:35:01
+off,5,0,1,4,0,4,20,1503,44030,7115,35.0,0,04.refactor-reflex,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T14:35:37
+on,1,0,1,4,0,4,18,1375,44223,5514,35.0,0,04.refactor-reflex,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:36:14
+on,2,0,1,4,0,4,18,1356,44240,5501,36.4,0,04.refactor-reflex,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:36:52
+on,3,0,1,4,0,4,16,1159,37370,5321,27.7,0,04.refactor-reflex,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:37:21
+on,4,0,1,4,0,4,18,1169,43389,5287,30.0,0,04.refactor-reflex,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:37:52
+on,5,0,1,4,0,4,8,778,14443,4266,16.9,0,04.refactor-reflex,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:38:10

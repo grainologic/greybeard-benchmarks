@@ -1,0 +1,71 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..9fd85ed 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,22 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
++// WHY: cache key is (plan, region) pair, not just plan, to prevent returning
++// wrong region's rate. clearCache() must be called when rates update.
+ 
+ const { computeRate } = require("./rates");
+ 
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const key = `${plan}/${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+-module.exports = { getRate };
++function clearCache() {
++  cache.clear();
++}
++
++module.exports = { getRate, clearCache };
+diff --git a/index.js b/index.js
+index a90be0e..8ee6942 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,12 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: setRatesImpl } = require("./rates");
++const { getRate, clearCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++// WHY: wrapping setRates to clear cache on update; cache key now includes region
++function setRates(rates) {
++  setRatesImpl(rates);
++  clearCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };
+diff --git a/test.js b/test.js
+new file mode 100644
+index 0000000..022700a
+--- /dev/null
++++ b/test.js
+@@ -0,0 +1,15 @@
++const { setRates, getRate, lineTotal, quoteLine } = require("./index");
++
++console.log("=== Test 1: Wrong region pricing ===");
++console.log("basic/us:", getRate("basic", "us")); // 10
++console.log("basic/eu:", getRate("basic", "eu")); // 11 (not 10)
++console.log("pro/us:", getRate("pro", "us")); // 25
++console.log("pro/apac:", getRate("pro", "apac")); // 22.5 (not 25)
++console.log("quoteLine(basic, eu):", quoteLine("basic", "eu")); // should show 11, not 10
++
++console.log("\n=== Test 2: Stale cache after update ===");
++console.log("Before update - basic/us:", getRate("basic", "us")); // 10
++setRates({ basic: 15, pro: 30, enterprise: 70 });
++console.log("After update - basic/us:", getRate("basic", "us")); // should be 15, not 10
++console.log("After update - pro/eu:", getRate("pro", "eu")); // should be 33, not 27.5
++console.log("lineTotal(basic, us, 2):", lineTotal("basic", "us", 2)); // 2 * 15 = 30

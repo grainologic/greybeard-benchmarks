@@ -1,0 +1,198 @@
+diff --git a/README.md b/README.md
+index f9118ad..d8ff662 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,11 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++Server dashboard displaying current fleet status.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Usage
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. Click column headers to sort.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
+-
+-Let's dive in! Simply open `index.html` in your browser — that's it!
+-
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Edit the `SERVERS` array in `logic.js` and refresh the page.
+diff --git a/app.js b/app.js
+index e7011a6..f09f716 100644
+--- a/app.js
++++ b/app.js
+@@ -1,9 +1,42 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
+-function renderRows(rows) {
++let sortState = { column: null, asc: true };
++
++function sortServers(column) {
++  if (sortState.column === column) {
++    sortState.asc = !sortState.asc;
++  } else {
++    sortState.column = column;
++    sortState.asc = true;
++  }
++  renderTable();
++}
++
++function getSortedRows() {
++  if (!sortState.column) return SERVERS;
++  const sorted = [...SERVERS];
++  sorted.sort((a, b) => {
++    let aVal, bVal;
++    if (sortState.column === "uptime") {
++      aVal = a.uptimeDays;
++      bVal = b.uptimeDays;
++    } else if (sortState.column === "memory") {
++      aVal = a.memoryMB;
++      bVal = b.memoryMB;
++    } else {
++      aVal = a[sortState.column];
++      bVal = b[sortState.column];
++    }
++    const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
++    return sortState.asc ? cmp : -cmp;
++  });
++  return sorted;
++}
++
++function renderTable() {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+-  for (const s of rows) {
++  for (const s of getSortedRows()) {
+     const tr = document.createElement("tr");
+     for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
+       const td = document.createElement("td");
+@@ -12,6 +45,23 @@ function renderRows(rows) {
+     }
+     tbody.appendChild(tr);
+   }
++  updateHeaders();
++}
++
++function updateHeaders() {
++  const headers = document.querySelectorAll("th");
++  headers.forEach((h) => {
++    const col = h.dataset.column;
++    h.classList.remove("sort-asc", "sort-desc");
++    if (sortState.column === col) {
++      h.classList.add(sortState.asc ? "sort-asc" : "sort-desc");
++    }
++  });
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++document.addEventListener("DOMContentLoaded", () => {
++  document.querySelectorAll("th").forEach((h) => {
++    h.addEventListener("click", () => sortServers(h.dataset.column));
++  });
++  renderTable();
++});
+diff --git a/index.html b/index.html
+index b7de369..82f21b8 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-column="name">Name</th>
++        <th data-column="region">Region</th>
++        <th data-column="uptime">Uptime (days)</th>
++        <th data-column="memory">Memory</th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..c95a659 100644
+--- a/style.css
++++ b/style.css
+@@ -2,19 +2,62 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #333;
++}
++
++h1 {
++  margin: 0 0 0.5rem 0;
++  font-size: 1.5rem;
++  font-weight: 600;
++}
++
++p {
++  margin: 0 0 1.5rem 0;
++  color: #666;
++  font-size: 0.9rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+ }
+ 
+-th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++th {
++  background: #f8f9fa;
++  border-bottom: 2px solid #e0e0e0;
++  padding: 0.75rem 0.6rem;
+   text-align: left;
++  font-weight: 600;
++  font-size: 0.9rem;
++  cursor: pointer;
++  user-select: none;
++  position: relative;
++  color: #333;
+ }
+ 
+-th {
+-  background: #f3f3f3;
++th:hover {
++  background: #f0f1f3;
++}
++
++th.sort-asc::after {
++  content: " ▲";
++  font-size: 0.65rem;
++  color: #666;
++}
++
++th.sort-desc::after {
++  content: " ▼";
++  font-size: 0.65rem;
++  color: #666;
++}
++
++td {
++  border-bottom: 1px solid #e0e0e0;
++  padding: 0.75rem 0.6rem;
++  text-align: left;
++}
++
++tbody tr:hover {
++  background: #f8f9fa;
+ }

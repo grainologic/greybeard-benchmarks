@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,43,8,35,18,1612,15985,5885,82.3,0,08.glassjaw,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-02T17:04:51
+off,2,0,2,42,9,33,27,1692,34136,6499,35.9,0,08.glassjaw,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-02T17:05:28
+off,3,0,2,36,6,30,27,1943,31653,6257,51.6,0,08.glassjaw,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-02T17:06:21
+off,4,0,2,42,9,33,21,1851,21142,6188,65.8,0,08.glassjaw,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-02T17:07:27
+off,5,0,2,36,6,30,24,1678,25532,6194,131.7,0,08.glassjaw,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-02T17:09:40
+on,1,0,2,22,5,17,24,1737,36923,7639,277.6,0,08.glassjaw,openai/gpt-5.6-luna,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:14:18
+on,2,0,2,27,7,20,24,1802,39273,8053,47.6,0,08.glassjaw,openai/gpt-5.6-luna,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:15:06
+on,3,0,2,24,8,16,21,1863,31136,8000,39.4,0,08.glassjaw,openai/gpt-5.6-luna,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:15:46
+on,5,0,2,23,5,18,21,1891,31782,8051,43.6,0,08.glassjaw,openai/gpt-5.6-luna,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:26:03
+on,4,0,2,25,5,20,33,2727,64658,9052,51.6,0,08.glassjaw,openai/gpt-5.6-luna,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:27:24

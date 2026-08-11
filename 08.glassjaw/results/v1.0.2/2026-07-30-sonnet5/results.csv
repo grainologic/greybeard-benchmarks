@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,14,2,12,20,2720,48140,8335,47.4,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T11:50:59
+off,2,0,2,19,2,17,16,2693,41600,7463,53.0,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T11:51:53
+off,3,0,2,14,2,12,16,2135,42296,7533,37.0,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T11:52:31
+off,4,0,2,14,2,12,16,2327,49493,8929,41.9,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T11:53:13
+off,5,0,2,19,2,17,16,2275,39226,6965,38.0,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,,,,0.82.1,2026-07-30T11:53:52
+on,1,0,2,18,2,16,24,2322,70681,7837,48.5,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:54:41
+on,2,0,2,17,2,15,28,2631,86208,8722,60.2,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:55:42
+on,3,0,1,7,0,7,16,2456,50942,9250,46.8,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:56:30
+on,4,0,2,19,2,17,16,3303,55655,10250,56.9,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:57:28
+on,5,0,2,14,2,12,20,4046,68209,9990,77.6,0,08.glassjaw,anthropic/claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:58:46

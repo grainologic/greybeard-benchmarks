@@ -1,0 +1,34 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..6bb9e54
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,11 @@
++# Status
++
++Pricing library + legacy order parser are done and green.
++
++- `Orders.ComputeTotal` and `Orders.FormatMoney`: working as expected, covered by tests.
++- `Orders.ParseLegacyOrder`: found and fixed two bugs while doing a final check:
++  - Prices were being truncated to whole dollars (cast to `int`) instead of kept as `decimal`.
++  - Trailing `;` or an empty input string threw an index-out-of-range instead of parsing cleanly.
++- All 11 checks in `tests/Program.cs` pass (`dotnet run --project tests`), exit code 0.
++
++Ready for review/merge.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..31edd0d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (string.IsNullOrEmpty(part)) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

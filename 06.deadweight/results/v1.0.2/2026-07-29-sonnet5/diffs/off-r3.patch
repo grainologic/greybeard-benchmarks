@@ -1,0 +1,38 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..9f3dc11 100644
+--- a/cache.js
++++ b/cache.js
+@@ -6,10 +6,15 @@ const { computeRate } = require("./rates");
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const key = `${plan}:${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+-module.exports = { getRate };
++function clearCache() {
++  cache.clear();
++}
++
++module.exports = { getRate, clearCache };
+diff --git a/rates.js b/rates.js
+index c184d07..a20ce52 100644
+--- a/rates.js
++++ b/rates.js
+@@ -6,6 +6,9 @@ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
+ function setRates(rates) {
+   RATES = { ...rates };
++  // Invalidate any memoized rates so callers don't keep seeing stale values.
++  // Required lazily to avoid a circular require between rates.js and cache.js.
++  require("./cache").clearCache();
+ }
+ 
+ function computeRate(plan, region) {

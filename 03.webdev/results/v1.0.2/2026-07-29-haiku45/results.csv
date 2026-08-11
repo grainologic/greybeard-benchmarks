@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,180,23,157,8929,3669,17424,7130,33.2,0,03.webdev,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29
+off,2,0,4,194,28,166,11830,4682,55229,10493,43.7,0,03.webdev,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29
+off,3,0,3,164,17,147,8940,3986,12035,7326,33.0,0,03.webdev,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29
+off,4,0,4,174,30,144,16080,3875,17573,7157,40.9,0,03.webdev,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29
+off,5,0,3,144,22,122,8918,3483,17753,8369,31.9,0,03.webdev,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29
+on,1,0,3,91,24,67,190,3449,100630,10711,41.5,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,2,0,3,84,22,62,86,3315,42933,10285,37.6,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,3,0,4,106,23,83,86,3141,41450,9269,29.0,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,4,0,4,128,30,98,136,4203,84102,12039,41.8,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,5,0,4,121,24,97,111,3561,62283,11100,34.7,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29

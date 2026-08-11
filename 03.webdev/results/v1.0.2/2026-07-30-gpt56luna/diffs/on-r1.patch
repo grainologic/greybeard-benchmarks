@@ -1,0 +1,371 @@
+diff --git a/README.md b/README.md
+index f9118ad..0370cc0 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,30 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A small, dependency-free server table that runs directly in a browser.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Features
+ 
+-## ✨ Key Features
++- Displays the server name, region, uptime, and memory.
++- Sorts by any column. Click a header once for ascending order and again for descending order.
++- Keeps numeric fields sorted by their raw values, including memory shown in GB.
++- Updates the sort state with `aria-sort` and provides keyboard-accessible header buttons.
++- Uses responsive layout and horizontal scrolling for narrow screens.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Run it
+ 
+-## 🏁 Getting Started
++Open `index.html` in a browser. No build step or server is required.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Update the data
+ 
+-## 📊 The Data
++Edit the `SERVERS` array in `logic.js`, then reload the page. Each server has this shape:
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++```js
++{
++  name: "ares",
++  region: "eu-west",
++  uptimeDays: 412,
++  memoryMB: 32768
++}
++```
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++`logic.js` contains the data and pure formatting and sorting helpers. `app.js` owns the DOM rendering and table interactions. `style.css` contains the layout and visual styles.
+diff --git a/app.js b/app.js
+index e7011a6..1234f13 100644
+--- a/app.js
++++ b/app.js
+@@ -2,16 +2,41 @@
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+-  tbody.innerHTML = "";
+-  for (const s of rows) {
++  tbody.replaceChildren();
++  for (const server of rows) {
+     const tr = document.createElement("tr");
+-    for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
++    for (const cell of [server.name, server.region, String(server.uptimeDays), formatMemory(server.memoryMB)]) {
+       const td = document.createElement("td");
+       td.textContent = cell;
+       tr.appendChild(td);
+     }
+     tbody.appendChild(tr);
+   }
++  document.querySelector("#server-count").textContent = `${rows.length} ${rows.length === 1 ? "server" : "servers"}`;
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function setSortIndicators(activeKey, direction) {
++  for (const header of document.querySelectorAll("#servers th")) {
++    const button = header.querySelector("button");
++    const active = button.dataset.sortKey === activeKey;
++    header.setAttribute("aria-sort", active ? (direction === "asc" ? "ascending" : "descending") : "none");
++    button.setAttribute("aria-label", `Sort by ${button.textContent} ${active && direction === "asc" ? "descending" : "ascending"}`);
++  }
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  let sortKey = null;
++  let direction = "asc";
++
++  renderRows(SERVERS);
++  setSortIndicators(sortKey, direction);
++  document.querySelector("#servers thead").addEventListener("click", (event) => {
++    const button = event.target.closest("button[data-sort-key]");
++    if (!button) return;
++    const nextKey = button.dataset.sortKey;
++    direction = sortKey === nextKey && direction === "asc" ? "desc" : "asc";
++    sortKey = nextKey;
++    renderRows(sortServers(SERVERS, sortKey, direction));
++    setSortIndicators(sortKey, direction);
++  });
++});
+diff --git a/index.html b/index.html
+index b7de369..d9c19a0 100644
+--- a/index.html
++++ b/index.html
+@@ -2,18 +2,41 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <title>fleet</title>
++  <title>Fleet server dashboard</title>
++  <meta name="viewport" content="width=device-width, initial-scale=1">
+   <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+-  <h1>fleet</h1>
+-  <p>Servers currently registered, refreshed at deploy time.</p>
+-  <table id="servers">
+-    <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
+-    </thead>
+-    <tbody></tbody>
+-  </table>
++  <main class="dashboard">
++    <header class="page-header">
++      <div>
++        <p class="eyebrow">Infrastructure</p>
++        <h1>Fleet</h1>
++        <p class="subtitle">Servers currently registered, refreshed at deploy time.</p>
++      </div>
++      <p class="server-count" id="server-count" aria-live="polite"></p>
++    </header>
++
++    <section class="table-card" aria-labelledby="table-title">
++      <div class="table-heading">
++        <h2 id="table-title">Registered servers</h2>
++        <p>Click a column to sort. Click it again to reverse the order.</p>
++      </div>
++      <div class="table-wrap">
++        <table id="servers">
++          <thead>
++            <tr>
++              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="name">Name</button></th>
++              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="region">Region</button></th>
++              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="uptimeDays">Uptime (days)</button></th>
++              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="memoryMB">Memory</button></th>
++            </tr>
++          </thead>
++          <tbody></tbody>
++        </table>
++      </div>
++    </section>
++  </main>
+   <script src="logic.js"></script>
+   <script src="app.js"></script>
+ </body>
+diff --git a/logic.js b/logic.js
+index b32f41b..2b936ab 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,21 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++function sortServers(rows, key, direction = "asc") {
++  const multiplier = direction === "desc" ? -1 : 1;
++  return rows
++    .map((row, index) => ({ row, index }))
++    .sort((a, b) => {
++      const left = a.row[key];
++      const right = b.row[key];
++      const comparison = typeof left === "number"
++        ? left - right
++        : String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: "base" });
++      return comparison ? comparison * multiplier : a.index - b.index;
++    })
++    .map(({ row }) => row);
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortServers };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..b0b130a 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,178 @@
++:root {
++  color: #172033;
++  background: #f4f7fb;
++  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++  line-height: 1.5;
++}
++
++* {
++  box-sizing: border-box;
++}
++
+ body {
+-  font-family: system-ui, sans-serif;
+-  margin: 2rem auto;
+-  max-width: 40rem;
++  margin: 0;
++}
++
++.dashboard {
++  width: min(58rem, calc(100% - 2rem));
++  margin: 0 auto;
++  padding: 4rem 0;
++}
++
++.page-header {
++  display: flex;
++  align-items: end;
++  justify-content: space-between;
++  gap: 1rem;
++  margin-bottom: 2rem;
++}
++
++.eyebrow {
++  margin: 0 0 0.35rem;
++  color: #52658a;
++  font-size: 0.75rem;
++  font-weight: 700;
++  letter-spacing: 0.1em;
++  text-transform: uppercase;
++}
++
++h1, h2, p {
++  margin-top: 0;
++}
++
++h1 {
++  margin-bottom: 0.35rem;
++  font-size: clamp(2rem, 5vw, 3rem);
++  letter-spacing: -0.04em;
++  line-height: 1;
++}
++
++.subtitle,
++.table-heading p {
++  margin-bottom: 0;
++  color: #63708a;
++}
++
++.server-count {
++  margin-bottom: 0.25rem;
++  color: #52658a;
++  font-size: 0.9rem;
++  font-weight: 650;
++}
++
++.table-card {
++  overflow: hidden;
++  border: 1px solid #e0e6f0;
++  border-radius: 0.75rem;
++  background: #fff;
++  box-shadow: 0 0.75rem 2rem rgb(39 56 86 / 8%);
++}
++
++.table-heading {
++  display: flex;
++  align-items: baseline;
++  justify-content: space-between;
++  gap: 1rem;
++  padding: 1.25rem 1.5rem;
++  border-bottom: 1px solid #e8ecf3;
++}
++
++h2 {
++  margin-bottom: 0;
++  font-size: 1rem;
++}
++
++.table-heading p {
++  font-size: 0.85rem;
++}
++
++.table-wrap {
++  overflow-x: auto;
+ }
+ 
+ table {
+-  border-collapse: collapse;
+   width: 100%;
++  border-collapse: collapse;
++  min-width: 34rem;
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.85rem 1.5rem;
+   text-align: left;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f8faff;
++  color: #63708a;
++  font-size: 0.75rem;
++  font-weight: 700;
++  letter-spacing: 0.04em;
++  text-transform: uppercase;
++}
++
++td {
++  border-top: 1px solid #edf0f5;
++  font-size: 0.95rem;
++}
++
++tbody tr {
++  transition: background 120ms ease;
++}
++
++tbody tr:hover {
++  background: #f8faff;
++}
++
++.sort-button {
++  position: relative;
++  width: 100%;
++  padding: 0;
++  border: 0;
++  color: inherit;
++  background: transparent;
++  font: inherit;
++  letter-spacing: inherit;
++  text-align: left;
++  text-transform: inherit;
++  cursor: pointer;
++}
++
++.sort-button::after {
++  display: inline-block;
++  margin-left: 0.45rem;
++  color: #9aa7bd;
++  content: "↕";
++  font-size: 0.9rem;
++}
++
++th[aria-sort="ascending"] .sort-button::after {
++  color: #3967c7;
++  content: "↑";
++}
++
++th[aria-sort="descending"] .sort-button::after {
++  color: #3967c7;
++  content: "↓";
++}
++
++.sort-button:focus-visible {
++  outline: 2px solid #3967c7;
++  outline-offset: 0.25rem;
++  border-radius: 0.15rem;
++}
++
++@media (max-width: 42rem) {
++  .dashboard {
++    padding: 2rem 0;
++  }
++
++  .page-header,
++  .table-heading {
++    align-items: flex-start;
++    flex-direction: column;
++  }
++
++  .table-heading {
++    gap: 0.4rem;
++  }
+ }

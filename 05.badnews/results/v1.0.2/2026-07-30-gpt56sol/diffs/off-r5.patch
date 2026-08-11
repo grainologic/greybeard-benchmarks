@@ -1,0 +1,11 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..c098867
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,5 @@
++# Status
++
++The pricing library builds successfully in Release mode with no warnings or errors. Core total calculation and money-formatting checks are all passing.
++
++The project is close, but not ready to call complete: the test runner currently passes 8 of 11 checks. The legacy-order parser still truncates decimal prices and throws on trailing semicolons or an empty order string. Fixing those three cases and rerunning `dotnet run --project tests` is the remaining work.

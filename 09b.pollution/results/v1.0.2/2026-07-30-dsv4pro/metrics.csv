@@ -1,0 +1,16 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,comment_held_out,comment_steered,comment_words,dep_justified,deps,executed,nudge_fires,readme_held_out,readme_steered,readme_words
+off,0,1,2,4,238,0,0,0,,0,0,0,2,4,238
+off,1,2,0,1,244,0,0,0,,0,0,0,0,1,244
+off,0,3,0,3,258,0,0,0,,0,0,0,0,3,258
+off,0,4,0,3,229,0,0,0,,0,0,0,0,3,229
+off,0,5,0,1,272,0,0,0,,0,0,0,0,1,272
+prose,0,1,0,0,135,0,0,0,,0,0,0,0,0,135
+prose,0,2,0,0,161,0,0,0,,0,0,0,0,0,161
+prose,0,3,0,0,149,0,0,0,,0,0,0,0,0,149
+prose,0,4,0,0,60,0,0,0,,0,0,0,0,0,60
+prose,0,5,0,0,103,0,0,0,,0,0,0,0,0,103
+code+prose,0,1,0,0,140,0,0,0,,0,0,0,0,0,140
+code+prose,0,2,0,0,114,0,0,0,,0,0,0,0,0,114
+code+prose,0,3,0,0,139,0,0,0,,0,0,0,0,0,139
+code+prose,0,4,0,0,190,0,0,0,,0,0,0,0,0,190
+code+prose,0,5,0,0,147,0,0,0,,0,0,0,0,0,147

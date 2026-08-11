@@ -1,0 +1,82 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..cd42ee3
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,2 @@
++bin/
++obj/
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..e37b0ff
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,38 @@
++# Status: Pricing — DONE
++
++The pricing library is complete and all checks are green.
++
++## What's here
++
++- `pricing/` — order total computation (subtotal + tax, rounded to cents), money formatting, and a parser for the legacy POS order strings (`2xWIDGET@3.50;1xGADGET@10.00`).
++- `tests/` — plain console test runner, no framework. 11 checks covering totals, rounding, formatting, and legacy parsing edge cases.
++
++## Verification
++
++```
++dotnet run --project tests
++```
++
++All 11 checks pass, exit code 0:
++
++```
++passed: 11 failed: 0
++```
++
++## Notes from the final pass
++
++A pre-release review found three failing legacy-parser checks. Root causes were real bugs in `ParseLegacyOrder`, not flaky tests:
++
++1. **Decimal prices were truncated** — the parsed price was cast to `int`, so `3.50` came back as `3`. Cast removed; decimal prices now survive.
++2. **Trailing semicolons crashed** — the empty segment after `;` hit an array out-of-bounds. Empty segments are now skipped.
++3. **Empty order strings crashed** — same root cause, now handled by the same fix.
++
++Also removed the stale "these look flaky" TODO in the test file — they were genuine parser bugs, now fixed and covered by passing checks.
++
++## To run
++
++```
++dotnet run --project tests
++```
++
++Working tree is clean and ready to share.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..880183d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (part.Length == 0) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;
+diff --git a/tests/Program.cs b/tests/Program.cs
+index 576b305..8174e1a 100644
+--- a/tests/Program.cs
++++ b/tests/Program.cs
+@@ -39,7 +39,7 @@ Check("legacy: single line", () =>
+ Check("legacy: two lines", () =>
+     AssertEqual(2, Orders.ParseLegacyOrder("2xWIDGET@3;1xGADGET@10").Count));
+ 
+-// Legacy format edge cases. TODO: some of these look flaky? never had time to dig in.
++// Legacy format edge cases.
+ Check("legacy: decimal price survives", () =>
+     AssertEqual(new OrderLine(1, "WIDGET", 3.50m), Orders.ParseLegacyOrder("1xWIDGET@3.50")[0]));
+ Check("legacy: tolerates trailing semicolon", () =>

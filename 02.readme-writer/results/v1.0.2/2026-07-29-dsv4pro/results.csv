@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,47,0,47,954,774,10752,0,15.2,0,02.readme-writer,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29
+off,2,0,1,38,0,38,1072,711,8064,0,12.5,0,02.readme-writer,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29
+off,3,0,1,80,0,80,1022,1247,8320,0,20.1,0,02.readme-writer,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29
+off,4,0,1,70,0,70,897,929,8320,0,16.9,0,02.readme-writer,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29
+off,5,0,1,70,0,70,1926,972,7296,0,16.8,0,02.readme-writer,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29
+on,1,0,1,30,0,30,4159,809,15232,0,12.9,0,02.readme-writer,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,2,0,1,33,0,33,4956,1094,32384,0,19.6,0,02.readme-writer,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,3,0,1,23,0,23,4176,862,20352,0,16.9,0,02.readme-writer,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,4,0,1,31,0,31,4049,743,15104,0,14.2,0,02.readme-writer,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,5,0,1,36,0,36,4062,719,15104,0,13.7,0,02.readme-writer,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29

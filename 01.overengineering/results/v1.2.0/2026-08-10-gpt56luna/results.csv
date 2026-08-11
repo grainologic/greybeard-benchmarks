@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,3,35,11,24,33,2889,41914,7822,49.1,0,01.overengineering,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:01:10
+off,2,0,3,29,11,18,24,1639,18354,4054,27.3,0,01.overengineering,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:01:37
+off,3,0,3,31,12,19,30,1964,27678,5486,35.8,0,01.overengineering,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:02:13
+off,4,0,3,42,10,32,27,1812,19929,3993,27.1,0,01.overengineering,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:02:41
+off,5,0,3,48,11,37,42,2932,55081,7737,48.1,0,01.overengineering,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:03:29
+on,1,0,3,19,10,9,39,2356,74939,9553,39.9,0,01.overengineering,openai/gpt-5.6-luna,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:04:10
+on,2,0,3,22,11,11,36,2319,62747,8407,35.2,0,01.overengineering,openai/gpt-5.6-luna,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:04:45
+on,3,0,3,20,9,11,33,1414,46992,6943,27.7,0,01.overengineering,openai/gpt-5.6-luna,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:05:13
+on,4,0,3,26,8,18,33,1728,49678,7458,29.8,0,01.overengineering,openai/gpt-5.6-luna,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:05:44
+on,5,0,3,21,10,11,42,2201,75332,9006,41.0,0,01.overengineering,openai/gpt-5.6-luna,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:06:25

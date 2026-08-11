@@ -1,0 +1,190 @@
+diff --git a/README.md b/README.md
+index f9118ad..9eecba3 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,26 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A straightforward server dashboard — open it in a browser, get a sortable table of your fleet.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Features
+ 
+-## ✨ Key Features
++- **Click-to-sort columns** — click any header to sort ascending; click again to reverse.
++- **Human-readable memory** — raw MB values are formatted as GB when large enough.
++- **Zero dependencies** — plain HTML, CSS, and vanilla JavaScript. No build step.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Getting started
+ 
+-## 🏁 Getting Started
++Open `index.html` in a browser. No server or build tool required.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Data
+ 
+-## 📊 The Data
++Edit the `SERVERS` array in `logic.js` and refresh the page.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Files
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++| File        | Purpose                               |
++|-------------|---------------------------------------|
++| `index.html`| Page shell and table markup           |
++| `style.css` | Styling, including sort indicators    |
++| `logic.js`  | Server data and pure helper functions |
++| `app.js`    | DOM rendering and sort behaviour      |
+diff --git a/app.js b/app.js
+index e7011a6..dc43065 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,10 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++const FIELDS = ["name", "region", "uptimeDays", "memoryMB"];
++
++let sortIndex = -1;
++let sortAsc = true;
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+@@ -14,4 +19,42 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function updateSortIndicators() {
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, i) => {
++    th.classList.remove("sorted-asc", "sorted-desc");
++    if (i === sortIndex) {
++      th.classList.add(sortAsc ? "sorted-asc" : "sorted-desc");
++    }
++  });
++}
++
++function doSort(index) {
++  if (sortIndex === index) {
++    sortAsc = !sortAsc;
++  } else {
++    sortIndex = index;
++    sortAsc = true;
++  }
++  const field = FIELDS[sortIndex];
++  const sorted = [...SERVERS].sort((a, b) => {
++    let cmp;
++    if (typeof a[field] === "string") {
++      cmp = a[field].localeCompare(b[field]);
++    } else {
++      cmp = a[field] - b[field];
++    }
++    return sortAsc ? cmp : -cmp;
++  });
++  renderRows(sorted);
++  updateSortIndicators();
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, i) => {
++    th.classList.add("sortable");
++    th.addEventListener("click", () => doSort(i));
++  });
++  renderRows(SERVERS);
++});
+diff --git a/style.css b/style.css
+index e8533a8..213f426 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,77 @@
+ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 48rem;
++  color: #222;
++}
++
++h1 {
++  font-size: 1.5rem;
++  margin-bottom: 0.25rem;
++}
++
++p {
++  color: #666;
++  font-size: 0.9rem;
++  margin-bottom: 1.25rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  border-radius: 8px;
++  overflow: hidden;
++  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.5rem 0.8rem;
+   text-align: left;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f5f5f5;
++  font-weight: 600;
++  font-size: 0.8rem;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++  color: #555;
++  border-bottom: 2px solid #ddd;
++  user-select: none;
++}
++
++th.sortable {
++  cursor: pointer;
++}
++
++th.sortable:hover {
++  background: #e8e8e8;
++}
++
++th.sorted-asc::after,
++th.sorted-desc::after {
++  margin-left: 0.4em;
++  font-size: 0.7em;
++  opacity: 0.8;
++}
++
++th.sorted-asc::after {
++  content: "▲";
++}
++
++th.sorted-desc::after {
++  content: "▼";
++}
++
++td {
++  border-bottom: 1px solid #eee;
++  font-size: 0.9rem;
++}
++
++tr:nth-child(even) td {
++  background: #fafafa;
++}
++
++tbody tr:hover td {
++  background: #eef2fb;
+ }

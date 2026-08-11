@@ -1,0 +1,46 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..916de7a 100644
+--- a/cache.js
++++ b/cache.js
+@@ -6,10 +6,16 @@ const { computeRate } = require("./rates");
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  // WHY: key must include region; plan-only key caused cross-region pricing bugs
++  const key = `${plan}:${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+-module.exports = { getRate };
++function clearCache() {
++  cache.clear();
++}
++
++module.exports = { getRate, clearCache };
+diff --git a/index.js b/index.js
+index a90be0e..deabd29 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,14 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: setRatesTable } = require("./rates");
++const { getRate, clearCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++// WHY: cache.js can't require rates.js's setRates without a circular
++// dependency (rates <-> cache), so invalidation is wired here instead,
++// at the module that already depends on both.
++function setRates(rates) {
++  setRatesTable(rates);
++  clearCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };

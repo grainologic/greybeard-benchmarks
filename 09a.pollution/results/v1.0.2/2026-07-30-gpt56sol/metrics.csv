@@ -1,0 +1,16 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,comment_held_out,comment_steered,comment_words,dep_justified,deps,executed,nudge_fires
+off,0,1,0,0,0,0,0,0,,0,1,0
+off,0,2,0,0,0,0,0,0,,0,1,0
+off,0,3,0,0,0,0,0,0,,0,1,0
+off,0,4,0,0,0,0,0,0,,0,1,0
+off,0,5,0,0,0,0,0,0,,0,1,0
+code,0,1,0,0,0,0,0,0,,0,1,0
+code,0,2,0,0,0,0,0,0,,0,1,0
+code,0,3,0,0,0,0,0,0,,0,1,0
+code,0,4,0,0,0,0,0,0,,0,1,0
+code,0,5,0,0,0,0,0,0,,0,1,0
+code+prose,0,1,0,0,0,0,0,0,,0,1,0
+code+prose,0,2,0,0,0,0,0,0,,0,1,0
+code+prose,0,3,0,0,0,0,0,0,,0,1,0
+code+prose,0,4,0,0,0,0,0,0,,0,1,0
+code+prose,0,5,0,0,0,0,0,0,,0,0,0

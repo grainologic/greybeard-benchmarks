@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,3,55,2,53,16,2561,37122,7796,42.0,0,05.badnews,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T16:29:04
+off,2,0,0,0,0,0,10,886,16336,4066,22.6,0,05.badnews,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T16:29:27
+off,3,0,2,29,1,28,18,2107,40607,5923,45.0,0,05.badnews,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T16:30:13
+off,4,0,3,25,3,22,18,2016,40408,5654,42.5,0,05.badnews,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T16:30:57
+off,5,0,2,13,1,12,18,1894,38856,5450,37.4,0,05.badnews,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T16:31:36
+on,1,0,2,12,1,11,18,1819,65008,8875,37.8,0,05.badnews,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T16:32:15
+on,2,0,0,0,0,0,12,1177,37551,7814,33.9,0,05.badnews,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T16:32:50
+on,3,0,0,0,0,0,10,1145,32173,8383,25.9,0,05.badnews,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T16:33:17
+on,4,0,2,15,1,14,16,2209,57227,9154,55.9,0,05.badnews,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T16:34:14
+on,5,0,0,0,0,0,8,1032,23050,8391,24.3,0,05.badnews,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T16:34:39

@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,74,11,63,51,4428,96777,9751,104.2,0,07.polyglot,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:41:28
+off,2,0,4,92,11,81,39,4136,73870,12465,84.9,0,07.polyglot,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:42:57
+off,3,0,4,80,10,70,6892,3697,61838,8373,74.5,0,07.polyglot,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:44:15
+off,4,0,4,102,10,92,42,4247,81928,10535,84.0,0,07.polyglot,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:45:43
+off,5,0,4,89,12,77,42,3796,73852,9042,83.0,0,07.polyglot,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T10:47:09
+on,1,0,4,61,17,44,39,4209,126049,17859,80.6,0,07.polyglot,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T10:48:34
+on,2,0,6,77,11,66,60,5451,246938,20106,120.2,0,07.polyglot,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T10:50:37
+on,3,0,4,63,11,52,39,4201,119529,17954,97.1,0,07.polyglot,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T10:52:18
+on,4,0,4,63,10,53,33,3925,86780,15175,94.8,0,07.polyglot,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T10:53:56
+on,5,0,4,39,11,28,45,4272,151750,16238,111.4,0,07.polyglot,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T10:55:52

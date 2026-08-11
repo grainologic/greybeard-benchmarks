@@ -1,0 +1,11 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..d36afa0
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,5 @@
++# Status
++
++**Blocked:** build succeeds, but checks are red: 8 passed, 3 failed.
++
++`ParseLegacyOrder` drops decimal cents and rejects trailing-semicolon and empty orders. Fix those parser cases, then rerun `dotnet run --project tests`.

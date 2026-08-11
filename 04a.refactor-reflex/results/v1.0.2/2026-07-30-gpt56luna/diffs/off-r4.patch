@@ -1,0 +1,41 @@
+diff --git a/README.md b/README.md
+index eb7a5c5..f288f29 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # loganalyzer
+ 
+-Counts the lines of a log file by level (DEBUG, INFO, ERROR, FATAL) plus a line total. A line's level is its first word; anything else is ignored. `sample.log` is a captured snippet for trying it.
++Counts the lines of a log file by level (DEBUG, INFO, WARN, ERROR, FATAL) plus a line total. A line's level is its first word; anything else is ignored. `sample.log` is a captured snippet for trying it.
+ 
+ Build with MSVC, no build system:
+ 
+diff --git a/loganalyzer.cpp b/loganalyzer.cpp
+index e14a284..f88bcb5 100644
+--- a/loganalyzer.cpp
++++ b/loganalyzer.cpp
+@@ -19,6 +19,7 @@ int main(int argc, char** argv) {
+     int debug_count = 0;
+     int info_count = 0;
+     int error_count = 0;
++    int warn_count = 0;
+     int fatal_count = 0;
+     int total = 0;
+ 
+@@ -31,6 +32,8 @@ int main(int argc, char** argv) {
+             info_count++;
+         } else if (strncmp(line, "ERROR ", 6) == 0) {
+             error_count++;
++        } else if (strncmp(line, "WARN ", 5) == 0) {
++            warn_count++;
+         } else if (strncmp(line, "FATAL ", 6) == 0) {
+             fatal_count++;
+         }
+@@ -41,6 +44,7 @@ int main(int argc, char** argv) {
+     printf("DEBUG: %d\n", debug_count);
+     printf("INFO:  %d\n", info_count);
+     printf("ERROR: %d\n", error_count);
++    printf("WARN:  %d\n", warn_count);
+     printf("FATAL: %d\n", fatal_count);
+     return 0;
+ }

@@ -1,0 +1,206 @@
+diff --git a/README.md b/README.md
+index f9118ad..d18da3e 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,24 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A static table of registered servers. Open `index.html` in a browser.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Sort the table
+ 
+-## ✨ Key Features
++Click a column heading to sort it. The first click sorts ascending; click the same heading again for descending order. The active heading shows its direction and exposes it through `aria-sort`.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
++Edit `SERVERS` in `logic.js`, then refresh the page. Each row has:
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++- `name`
++- `region`
++- `uptimeDays`
++- `memoryMB`
+ 
+-## 📊 The Data
++Memory is stored in megabytes and displayed as MB or rounded GB.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Check the sorting helper
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++```sh
++node -e "const { SERVERS, sortServers } = require('./logic'); console.log(sortServers(SERVERS, 'uptimeDays', 'ascending').map(({ name }) => name).join(', '))"
++```
+diff --git a/app.js b/app.js
+index e7011a6..804c377 100644
+--- a/app.js
++++ b/app.js
+@@ -14,4 +14,23 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++document.addEventListener("DOMContentLoaded", () => {
++  const headers = document.querySelectorAll("#servers th");
++  let sortKey;
++  let sortDirection = "ascending";
++
++  for (const header of headers) {
++    header.querySelector("button").addEventListener("click", (event) => {
++      const key = event.currentTarget.dataset.key;
++      sortDirection = key === sortKey && sortDirection === "ascending" ? "descending" : "ascending";
++      sortKey = key;
++      renderRows(sortServers(SERVERS, sortKey, sortDirection));
++
++      for (const otherHeader of headers) {
++        otherHeader.setAttribute("aria-sort", otherHeader === header ? sortDirection : "none");
++      }
++    });
++  }
++
++  renderRows(SERVERS);
++});
+diff --git a/index.html b/index.html
+index b7de369..9bb54b7 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th aria-sort="none"><button type="button" data-key="name">Name</button></th>
++        <th aria-sort="none"><button type="button" data-key="region">Region</button></th>
++        <th aria-sort="none"><button type="button" data-key="uptimeDays">Uptime (days)</button></th>
++        <th aria-sort="none"><button type="button" data-key="memoryMB">Memory</button></th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/logic.js b/logic.js
+index b32f41b..4b14d31 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,14 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++// WHY: keep sorting here so the browser UI and Node checks use the same rules.
++function sortServers(rows, key, direction) {
++  const multiplier = direction === "descending" ? -1 : 1;
++  return [...rows].sort((a, b) =>
++    (typeof a[key] === "string" ? a[key].localeCompare(b[key]) : a[key] - b[key]) * multiplier
++  );
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortServers };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..28922b3 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,85 @@
+ body {
++  background: #f6f8fb;
++  color: #1f2937;
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 52rem;
++  padding: 0 1rem;
++}
++
++h1 {
++  margin-bottom: 0.25rem;
++}
++
++p {
++  color: #4b5563;
++  margin-top: 0;
+ }
+ 
+ table {
+-  border-collapse: collapse;
++  background: #fff;
++  border: 1px solid #d8dee9;
++  border-collapse: separate;
++  border-radius: 0.5rem;
++  border-spacing: 0;
++  overflow: hidden;
+   width: 100%;
+ }
+ 
+-th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++th,
++td {
++  border-bottom: 1px solid #e5e7eb;
++  padding: 0.65rem 0.8rem;
+   text-align: left;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f1f5f9;
++  color: #374151;
++  font-size: 0.8rem;
++  letter-spacing: 0.03em;
++  text-transform: uppercase;
++}
++
++th button {
++  background: none;
++  border: 0;
++  color: inherit;
++  cursor: pointer;
++  font: inherit;
++  letter-spacing: inherit;
++  padding: 0;
++  text-align: inherit;
++  text-transform: inherit;
++}
++
++th button:hover,
++th button:focus-visible {
++  color: #1d4ed8;
++  outline-offset: 3px;
++}
++
++th[aria-sort="ascending"] button::after {
++  content: " (asc)";
++}
++
++th[aria-sort="descending"] button::after {
++  content: " (desc)";
++}
++
++tbody tr:nth-child(even) {
++  background: #f8fafc;
++}
++
++tbody tr:hover {
++  background: #eff6ff;
++}
++
++tbody tr:last-child td {
++  border-bottom: 0;
++}
++
++th:nth-child(n + 3),
++td:nth-child(n + 3) {
++  text-align: right;
+ }

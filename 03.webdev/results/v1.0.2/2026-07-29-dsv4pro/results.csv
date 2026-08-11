@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,151,20,131,6809,3833,13824,0,54.6,0,03.webdev,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29T12:27:35
+off,2,0,4,190,35,155,6285,4190,32384,0,58.6,0,03.webdev,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29T12:28:34
+off,3,0,4,247,35,212,3744,3516,30336,0,52.9,0,03.webdev,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29T12:29:27
+off,4,0,4,160,21,139,4426,2885,28928,0,48.8,0,03.webdev,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29T12:30:17
+off,5,0,4,206,31,175,4318,3688,30208,0,56.1,0,03.webdev,deepseek-v4-pro,medium,,,,,0.82.1,2026-07-29T12:31:13
+on,1,0,4,95,26,69,6774,3320,48128,0,51.8,0,03.webdev,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T12:32:05
+on,2,0,3,92,23,69,5600,2798,48000,0,47.2,0,03.webdev,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T12:32:53
+on,3,0,3,71,25,46,5037,2471,39296,0,38.3,0,03.webdev,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T12:33:32
+on,4,0,4,92,26,66,7462,3233,51456,0,55.7,0,03.webdev,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T12:34:28
+on,5,0,3,114,20,94,7967,3732,48640,0,60.4,0,03.webdev,deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T12:35:29

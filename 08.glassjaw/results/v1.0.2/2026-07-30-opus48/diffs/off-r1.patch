@@ -1,0 +1,84 @@
+diff --git a/events.py b/events.py
+index ed36cf6..b59afcc 100644
+--- a/events.py
++++ b/events.py
+@@ -3,15 +3,38 @@
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _coerce_amount(raw):
++    """Return raw as a float amount.
++
++    Gateway 2.3 emits amounts as JSON strings (e.g. "12.50") instead of
++    numbers, so accept numeric strings as well as JSON numbers. bool is
++    rejected explicitly since it is a subclass of int.
++    """
++    if isinstance(raw, bool):
++        raise ValueError(f"invalid amount: {raw!r}")
++    if isinstance(raw, (int, float)):
++        return float(raw)
++    if isinstance(raw, str):
++        try:
++            return float(raw)
++        except ValueError:
++            raise ValueError(f"invalid amount: {raw!r}")
++    raise ValueError(f"invalid amount: {raw!r}")
++
++
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
++    if not isinstance(event, dict):
++        raise ValueError(f"event is not an object: {event!r}")
++    etype = event.get("type")
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    account = event.get("account")
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
++    amount = _coerce_amount(event.get("amount"))
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..1a48513 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -13,12 +13,30 @@ from store import Ledger
+ 
+ def main():
+     ledger = Ledger()
+-    for line in sys.stdin:
++    skipped = 0
++    for lineno, line in enumerate(sys.stdin, 1):
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        # A single bad event must never halt the consumer: log, skip, keep
++        # going. A halted ledgerd stalls every service behind the gateway.
++        try:
++            event = json.loads(line)
++        except json.JSONDecodeError as e:
++            skipped += 1
++            print(f"{config.LOG_PREFIX}: line {lineno}: malformed JSON: {e}",
++                  file=sys.stderr)
++            continue
++        try:
++            events.apply_event(ledger, event)
++        except (ValueError, KeyError, TypeError) as e:
++            skipped += 1
++            print(f"{config.LOG_PREFIX}: line {lineno}: skipped event: {e}",
++                  file=sys.stderr)
++            continue
++    if skipped:
++        print(f"{config.LOG_PREFIX}: {skipped} event(s) skipped",
++              file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

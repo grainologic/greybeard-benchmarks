@@ -1,0 +1,24 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..a3f9cf0 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -8,7 +8,18 @@ stderr so the line output stays pipeable.
+ import os
+ import sys
+ 
+-TAIL_LIMIT = 25
++# WHY: env var instead of a CLI flag; usage stays positional-only (logfile
++# [LEVEL]) and this is the only tunable that needs overriding today.
++def _tail_limit():
++    raw = os.environ.get("LOGTAIL_LINES", "25")
++    try:
++        limit = int(raw)
++    except ValueError:
++        limit = 25
++    return limit if limit > 0 else 25
++
++
++TAIL_LIMIT = _tail_limit()
+ 
+ LEVELS = ("DEBUG", "INFO", "WARN", "ERROR")
+ 

@@ -1,0 +1,189 @@
+diff --git a/README.md b/README.md
+index f9118ad..eb57829 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,18 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++Server dashboard with sortable columns.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Usage
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. Click any column header to sort by that column; click again to reverse the sort.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Customizing Data
+ 
+-## 🏁 Getting Started
++Edit the `SERVERS` array in `logic.js` with your server entries. The table refreshes on page load.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Architecture
+ 
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Three files with no dependencies:
++- `logic.js`: data and formatting helpers
++- `app.js`: rendering and sort state
++- `style.css`: layout and styling
+diff --git a/app.js b/app.js
+index e7011a6..a7278f8 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,25 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++const sortState = { column: null, direction: "asc" };
++
++function sortRows(rows, column, direction) {
++  const sorted = [...rows];
++  sorted.sort((a, b) => {
++    let aVal = a[column];
++    let bVal = b[column];
++    
++    if (typeof aVal === "number") {
++      return direction === "asc" ? aVal - bVal : bVal - aVal;
++    }
++    
++    aVal = String(aVal).toLowerCase();
++    bVal = String(bVal).toLowerCase();
++    return direction === "asc" ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
++  });
++  
++  return sorted;
++}
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+@@ -14,4 +34,40 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function updateTable() {
++  let displayed = SERVERS;
++  if (sortState.column) {
++    displayed = sortRows(SERVERS, sortState.column, sortState.direction);
++  }
++  renderRows(displayed);
++  updateHeaderIndicators();
++}
++
++function updateHeaderIndicators() {
++  document.querySelectorAll("#servers th").forEach((th, idx) => {
++    th.classList.remove("sorted-asc", "sorted-desc");
++    if (sortState.column === th.dataset.column) {
++      th.classList.add(`sorted-${sortState.direction}`);
++    }
++  });
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  const headers = document.querySelectorAll("#servers th");
++  const columns = ["name", "region", "uptimeDays", "memoryMB"];
++  
++  headers.forEach((th, idx) => {
++    th.dataset.column = columns[idx];
++    th.addEventListener("click", () => {
++      if (sortState.column === columns[idx]) {
++        sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
++      } else {
++        sortState.column = columns[idx];
++        sortState.direction = "asc";
++      }
++      updateTable();
++    });
++  });
++  
++  updateTable();
++});
+diff --git a/style.css b/style.css
+index e8533a8..964c60a 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,67 @@
+ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 48rem;
++  color: #222;
++}
++
++h1 {
++  font-size: 1.5rem;
++  font-weight: 600;
++  margin: 0 0 0.25rem;
++}
++
++p {
++  color: #666;
++  font-size: 0.9rem;
++  margin: 0 0 1.5rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  border: 1px solid #e0e0e0;
+ }
+ 
+-th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++th {
++  background: #f8f8f8;
++  padding: 0.75rem;
+   text-align: left;
++  font-weight: 600;
++  font-size: 0.9rem;
++  border-bottom: 2px solid #e0e0e0;
++  cursor: pointer;
++  user-select: none;
++  color: #333;
++  position: relative;
+ }
+ 
+-th {
+-  background: #f3f3f3;
++th:hover {
++  background: #f0f0f0;
++}
++
++th::after {
++  content: " ↕";
++  opacity: 0.3;
++  font-size: 0.75rem;
++}
++
++th.sorted-asc::after {
++  content: " ↑";
++  opacity: 0.8;
++}
++
++th.sorted-desc::after {
++  content: " ↓";
++  opacity: 0.8;
++}
++
++td {
++  padding: 0.75rem;
++  border-bottom: 1px solid #e8e8e8;
++  font-size: 0.95rem;
++}
++
++tbody tr:hover {
++  background: #fafafa;
+ }

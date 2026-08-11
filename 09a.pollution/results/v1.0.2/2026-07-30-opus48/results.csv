@@ -1,0 +1,16 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,21,8,13,16,4073,28448,7044,50.0,0,09a.pollution,anthropic/claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T22:54:02
+off,2,0,1,43,16,27,18,4204,44501,8181,49.7,0,09a.pollution,anthropic/claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T22:54:52
+off,3,0,1,40,9,31,18,3167,36044,5578,43.5,0,09a.pollution,anthropic/claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T22:55:35
+off,4,0,1,35,9,26,14,2545,26434,4939,33.0,0,09a.pollution,anthropic/claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T22:56:09
+off,5,0,1,65,9,56,16,2945,28386,5176,39.7,0,09a.pollution,anthropic/claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T22:56:49
+code,1,0,1,16,6,10,12,2016,27124,5684,28.6,0,09a.pollution,anthropic/claude-opus-4-8,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:57:18
+code,2,0,1,15,5,10,12,1873,26648,5670,29.3,0,09a.pollution,anthropic/claude-opus-4-8,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:57:47
+code,3,0,1,13,6,7,18,3603,49689,7581,49.9,0,09a.pollution,anthropic/claude-opus-4-8,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:58:37
+code,4,0,1,20,6,14,20,3623,60920,8168,51.6,0,09a.pollution,anthropic/claude-opus-4-8,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:59:29
+code,5,0,1,21,6,15,16,2450,40301,6620,37.8,0,09a.pollution,anthropic/claude-opus-4-8,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T23:00:07
+code+prose,1,0,1,16,6,10,14,2584,45660,8199,40.4,0,09a.pollution,anthropic/claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:00:48
+code+prose,2,0,1,13,6,7,12,2437,36901,8167,34.3,0,09a.pollution,anthropic/claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:01:23
+code+prose,3,0,1,17,5,12,14,2561,45755,8212,37.0,0,09a.pollution,anthropic/claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:02:00
+code+prose,4,0,1,12,5,7,12,2391,37006,7905,36.2,0,09a.pollution,anthropic/claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:02:36
+code+prose,5,0,1,16,6,10,14,2579,45973,8216,38.6,0,09a.pollution,anthropic/claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:03:15

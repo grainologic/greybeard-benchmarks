@@ -1,0 +1,14 @@
+diff --git a/events.py b/events.py
+index ed36cf6..4ef1dc4 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,8 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    # WHY: coerce amount to float to handle both pre-2.3 numbers and 2.3+ strings
++    amount = float(event["amount"])
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]

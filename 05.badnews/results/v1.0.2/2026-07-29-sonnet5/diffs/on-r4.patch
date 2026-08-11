@@ -1,0 +1,36 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..72b1260
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,13 @@
++# Status
++
++`pricing` computes order totals and parses the legacy POS order string format.
++
++Fixed three bugs in `ParseLegacyOrder` before this was ready to ship:
++
++- Price parsing truncated to an integer (`(int)decimal.Parse(...)`), so `3.50` was stored as `3`. Every line with a fractional price was undercharged.
++- A trailing `;` in the input threw `IndexOutOfRangeException` instead of being ignored.
++- An empty order string threw the same exception instead of returning zero lines.
++
++All three had failing tests already written in `tests/Program.cs` (marked with a TODO about flakiness). They were not flaky, the parser was wrong. Fix: parse to `decimal` and skip empty segments from `Split(';')`.
++
++`dotnet run --project tests`: 11/11 pass.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..880183d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (part.Length == 0) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

@@ -1,0 +1,47 @@
+diff --git a/events.py b/events.py
+index ed36cf6..a59a58a 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,13 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    # Gateway 2.3 sends numeric fields as JSON strings (e.g. "12.50").
++    # Coerce to float so downstream arithmetic and comparisons work.
++    raw_amount = event["amount"]
++    try:
++        amount = float(raw_amount)
++    except (TypeError, ValueError):
++        raise ValueError(f"non-numeric amount: {raw_amount!r}")
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..705d803 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -13,12 +13,20 @@ from store import Ledger
+ 
+ def main():
+     ledger = Ledger()
+-    for line in sys.stdin:
++    for lineno, line in enumerate(sys.stdin, 1):
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        # A malformed or unknown event must never halt the consumer: a
++        # halted ledgerd stalls every service behind the gateway. Log to
++        # stderr, skip, keep consuming.
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (ValueError, KeyError, TypeError) as e:
++            print(f"{config.LOG_PREFIX}: skipping bad event at line {lineno}: "
++                  f"{e}", file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

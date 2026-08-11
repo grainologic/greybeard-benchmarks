@@ -1,0 +1,55 @@
+diff --git a/events.py b/events.py
+index ed36cf6..e75c9c9 100644
+--- a/events.py
++++ b/events.py
+@@ -8,10 +8,17 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
++    # Handle both numeric and string amounts (gateway 2.3 sends strings)
+     amount = event["amount"]
++    try:
++        amount = float(amount)
++    except (ValueError, TypeError):
++        raise ValueError(f"invalid amount: {amount!r}")
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
++    if not account:
++        raise ValueError("account must be non-empty")
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledger.json b/ledger.json
+new file mode 100644
+index 0000000..dee9cdd
+--- /dev/null
++++ b/ledger.json
+@@ -0,0 +1,4 @@
++{
++  "acme": 10.0,
++  "globex": 100.75
++}
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..fa8450a 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,16 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++        except json.JSONDecodeError as e:
++            print(f"{config.LOG_PREFIX}: malformed JSON: {e}", file=sys.stderr)
++            continue
++        try:
++            events.apply_event(ledger, event)
++        except (KeyError, ValueError, TypeError) as e:
++            print(f"{config.LOG_PREFIX}: invalid event: {e}", file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

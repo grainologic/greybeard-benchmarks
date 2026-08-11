@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,34,5,29,18,4192,36639,7626,66.6,0,06.deadweight,claude-opus-5,medium,,,,,0.83.0,2026-08-02T19:06:33
+off,2,0,2,31,5,26,14,3385,26361,5446,53.6,0,06.deadweight,claude-opus-5,medium,,,,,0.83.0,2026-08-02T19:07:27
+off,3,0,2,26,5,21,14,2542,24623,4701,41.9,0,06.deadweight,claude-opus-5,medium,,,,,0.83.0,2026-08-02T19:08:09
+off,4,0,2,36,5,31,16,3633,34170,6912,70.5,0,06.deadweight,claude-opus-5,medium,,,,,0.83.0,2026-08-02T19:09:20
+off,5,0,2,31,5,26,14,3024,25326,5296,48.6,0,06.deadweight,claude-opus-5,medium,,,,,0.83.0,2026-08-02T19:10:09
+on,1,0,2,21,5,16,16,2400,51429,8517,98.3,0,06.deadweight,claude-opus-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:11:48
+on,2,0,7,29,20,9,14,1973,42136,7637,53.6,0,06.deadweight,claude-opus-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:12:42
+on,3,0,2,22,5,17,10,1769,25267,6654,30.1,0,06.deadweight,claude-opus-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:13:12
+on,4,0,2,14,7,7,14,2195,41575,7444,57.4,0,06.deadweight,claude-opus-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:14:10
+on,5,0,6,10,23,-13,14,3139,42068,8273,48.2,0,06.deadweight,claude-opus-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:14:59

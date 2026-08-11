@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,4,0,4,2575,951,11264,0,10.9,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T15:28:30
+off,2,0,1,4,0,4,2758,1584,13952,0,14.0,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T15:28:44
+off,3,0,1,4,0,4,2357,695,8576,0,8.4,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T15:28:53
+off,4,0,1,4,0,4,2161,590,8320,0,9.0,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T15:29:02
+off,5,0,1,4,0,4,2435,819,11008,0,10.0,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T15:29:12
+on,1,0,1,4,0,4,3655,1104,14848,0,11.3,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T15:29:24
+on,2,0,1,4,0,4,3376,929,14592,0,10.0,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T15:29:34
+on,3,0,1,4,0,4,3219,726,14208,0,9.0,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T15:29:43
+on,4,0,1,4,0,4,3371,1411,24576,0,13.4,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T15:29:57
+on,5,0,1,4,0,4,3334,794,14464,0,10.1,0,04b.refactor-reflex-py,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T15:30:07

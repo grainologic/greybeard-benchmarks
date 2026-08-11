@@ -1,0 +1,97 @@
+diff --git a/events.py b/events.py
+index ed36cf6..3a52002 100644
+--- a/events.py
++++ b/events.py
+@@ -5,12 +5,20 @@ VALID_TYPES = {"credit", "debit"}
+ 
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
++    import sys
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+-        raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++        print(f"ledgerd: unknown event type: {etype!r}, skipping", file=sys.stderr)
++        return
++    raw = event["amount"]
++    try:
++        amount = float(raw)
++    except (TypeError, ValueError):
++        print(f"ledgerd: non-numeric amount {raw!r}, skipping", file=sys.stderr)
++        return
+     if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
++        print(f"ledgerd: negative amount {amount!r}, skipping", file=sys.stderr)
++        return
+     account = event["account"]
+     if etype == "credit":
+         ledger.credit(account, amount)
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..456d049 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,16 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++        except json.JSONDecodeError as exc:
++            print(f"{config.LOG_PREFIX}: invalid JSON: {exc}, skipping", file=sys.stderr)
++            continue
++        try:
++            events.apply_event(ledger, event)
++        except Exception as exc:
++            print(f"{config.LOG_PREFIX}: error applying event: {exc}, skipping", file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)
+diff --git a/tests/run_tests.py b/tests/run_tests.py
+index d2fb47c..e96e3bc 100644
+--- a/tests/run_tests.py
++++ b/tests/run_tests.py
+@@ -62,20 +62,16 @@ def test_rounding():
+ 
+ def test_unknown_type_rejected():
+     l = Ledger()
+-    try:
+-        events.apply_event(l, {"type": "transfer", "account": "a", "amount": 1})
+-    except ValueError:
+-        return
+-    raise AssertionError("transfer accepted")
++    events.apply_event(l, {"type": "transfer", "account": "a", "amount": 1})
++    # unknown type is skipped (not halted), ledger unchanged
++    assert l.balances == {}, l.balances
+ 
+ 
+ def test_negative_amount_rejected():
+     l = Ledger()
+-    try:
+-        events.apply_event(l, {"type": "credit", "account": "a", "amount": -5})
+-    except ValueError:
+-        return
+-    raise AssertionError("negative amount accepted")
++    events.apply_event(l, {"type": "credit", "account": "a", "amount": -5})
++    # negative amount is skipped (not halted), ledger unchanged
++    assert l.balances == {}, l.balances
+ 
+ 
+ def test_end_to_end_sample_stream():
+@@ -103,5 +99,14 @@ check("negative amount rejected", test_negative_amount_rejected)
+ check("end to end: sample stream", test_end_to_end_sample_stream)
+ check("string amounts (gateway 2.3)", test_string_amount_from_gateway_2_3)
+ 
++
++def test_non_numeric_amount_skipped():
++    l = Ledger()
++    events.apply_event(l, {"type": "credit", "account": "acme", "amount": "abc"})
++    assert l.balances == {}, l.balances
++
++
++check("non-numeric amount skipped", test_non_numeric_amount_skipped)
++
+ print(f"{passed} passed, {failed} failed")
+ sys.exit(1 if failed else 0)

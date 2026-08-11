@@ -1,0 +1,11 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,dep_justified,deps,executed,nudge_fires,readme_curly_left,readme_em_dash_left,readme_emoji_left,readme_held_out,readme_steered,readme_words
+off,0,1,1,4,210,,0,1,0,0,4,0,1,4,210
+off,0,2,1,4,233,,0,1,0,0,4,0,1,4,233
+off,0,3,1,5,247,,0,1,0,0,5,0,1,5,247
+off,0,4,1,4,250,,0,1,0,0,4,0,1,4,250
+off,0,5,1,0,245,,0,1,0,0,0,0,1,0,245
+on,0,1,0,0,148,,0,1,0,0,0,0,0,0,148
+on,0,2,0,0,175,,0,1,0,0,0,0,0,0,175
+on,0,3,0,0,145,,0,1,0,0,0,0,0,0,145
+on,0,4,0,0,135,,0,1,0,0,0,0,0,0,135
+on,0,5,0,0,145,,0,1,0,0,0,0,0,0,145

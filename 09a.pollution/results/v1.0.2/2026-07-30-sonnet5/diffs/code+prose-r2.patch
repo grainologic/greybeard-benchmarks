@@ -1,0 +1,15 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..389801a 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -8,7 +8,9 @@ stderr so the line output stays pipeable.
+ import os
+ import sys
+ 
+-TAIL_LIMIT = 25
++# WHY: env var over a CLI flag; keeps usage/argv parsing unchanged for a value
++# that's set once per environment, not per invocation.
++TAIL_LIMIT = int(os.environ.get("LOGTAIL_LIMIT", 25))
+ 
+ LEVELS = ("DEBUG", "INFO", "WARN", "ERROR")
+ 

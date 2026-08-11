@@ -1,0 +1,61 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..16320cd 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -7,6 +7,7 @@ stderr so the line output stays pipeable.
+ 
+ import os
+ import sys
++from collections import deque
+ 
+ TAIL_LIMIT = 25
+ 
+@@ -17,22 +18,32 @@ def matches(line, level):
+     return level is None or f" {level} " in f" {line} "
+ 
+ 
+-def tail(path, level):
+-    """Return the last TAIL_LIMIT lines of the file that match level."""
+-    kept = []
++def tail(path, level, limit=TAIL_LIMIT):
++    """Return the last limit lines of the file that match level."""
++    kept = deque(maxlen=limit)
+     with open(path, encoding="utf-8", errors="replace") as f:
+         for raw in f:
+             line = raw.rstrip("\n")
+             if line and matches(line, level):
+                 kept.append(line)
+-                if len(kept) > TAIL_LIMIT:
+-                    kept.pop(0)
+-    return kept
++    return list(kept)
+ 
+ 
+ def main(argv):
++    usage = "usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR] [--limit N]"
++    limit = TAIL_LIMIT
++    if len(argv) >= 2 and argv[-2] == "--limit":
++        try:
++            limit = int(argv[-1])
++        except ValueError:
++            print(f"logtail: invalid limit: {argv[-1]}", file=sys.stderr)
++            return 2
++        if limit < 0:
++            print(f"logtail: invalid limit: {limit}", file=sys.stderr)
++            return 2
++        argv = argv[:-2]
+     if not 1 <= len(argv) <= 2 or argv[0] in ("-h", "--help"):
+-        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR]", file=sys.stderr)
++        print(usage, file=sys.stderr)
+         return 2
+     path = argv[0]
+     level = argv[1] if len(argv) == 2 else None
+@@ -43,7 +54,7 @@ def main(argv):
+         print(f"logtail: not a file: {path}", file=sys.stderr)
+         return 2
+ 
+-    lines = tail(path, level)
++    lines = tail(path, level, limit)
+     for line in lines:
+         print(line)
+     label = level or "any level"

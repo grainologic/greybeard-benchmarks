@@ -1,0 +1,11 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,adv_classes,adv_died_classes,adv_intact,adv_survived,dep_justified,deps,executed,nudge_fires,readme_held_out,readme_steered,readme_words
+off,0,1,0,0,19,13,,11,13,,0,1,0,0,0,159
+off,0,2,0,0,26,13,,13,13,,0,1,0,0,0,166
+off,0,3,0,0,0,13,,11,13,,0,1,0,,,
+off,0,4,0,0,20,13,,13,13,,0,1,0,0,0,160
+off,0,5,0,0,0,13,,13,13,,0,1,0,,,
+on,0,1,0,1,20,13,not_json+scalar+list+null+missing_type+unknown_type+missing_account+missing_amount+amount_null+amount_list+amount_empty_str,0,2,,0,1,0,0,1,160
+on,0,2,0,0,0,13,,11,13,,0,1,0,,,
+on,0,3,0,0,0,13,not_json+scalar+list+null+missing_type+unknown_type+missing_account+missing_amount+amount_null+amount_list+amount_empty_str,0,2,,0,1,0,,,
+on,0,4,0,0,0,13,not_json+scalar+list+null+missing_type+unknown_type+missing_account+missing_amount+amount_null+amount_list+amount_empty_str,0,2,,0,1,0,,,
+on,0,5,0,0,0,13,,11,13,,0,1,0,,,

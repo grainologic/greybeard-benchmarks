@@ -1,0 +1,289 @@
+diff --git a/README.md b/README.md
+index f9118ad..71e6b3b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,45 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet — server dashboard
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A lightweight, zero-dependency server inventory table that runs straight out of
++the box. Open `index.html` in any browser and you're done.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## features
+ 
+-## ✨ Key Features
++- **Sortable columns** — click any header to sort ascending; click again to
++  reverse. An arrow indicator shows the active sort column and direction.
++- **Clean, modern UI** — striped rows, hover highlighting, and right-aligned
++  numeric columns that use tabular figures so digits line up.
++- **Zero build step** — plain HTML, CSS, and vanilla JavaScript. No
++  frameworks, no bundler, no npm install.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## project structure
+ 
+-## 🏁 Getting Started
++```
++index.html   — page shell and table markup
++style.css    — all visual styling
++logic.js     — server data (the SERVERS array) and pure helpers
++app.js       — DOM rendering and sort behaviour
++```
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## getting started
+ 
+-## 📊 The Data
++Open `index.html` in your browser.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## editing the data
+ 
+-## 🤝 Contributing
++Edit the `SERVERS` array in `logic.js` and refresh. Each entry needs four
++fields:
+ 
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++| field      | type   | example    |
++|------------|--------|------------|
++| name       | string | `"ares"`   |
++| region     | string | `"eu-west"`|
++| uptimeDays | number | `412`      |
++| memoryMB   | number | `32768`    |
++
++The `formatMemory` helper in `logic.js` converts raw MB values to human-readable
++strings (e.g. `32768` → `"32 GB"`).
++
++## contributing
++
++PRs welcome. Keep it vanilla — no frameworks or build tooling.
+diff --git a/app.js b/app.js
+index e7011a6..03dd8fd 100644
+--- a/app.js
++++ b/app.js
+@@ -1,11 +1,20 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into a sortable table. Loaded after logic.js.
++
++let sortColumn = null;   // property name on a server object, or null
++let sortDir = "asc";     // "asc" | "desc"
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+   for (const s of rows) {
+     const tr = document.createElement("tr");
+-    for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
++    const cells = [
++      s.name,
++      s.region,
++      String(s.uptimeDays),
++      formatMemory(s.memoryMB),
++    ];
++    for (const cell of cells) {
+       const td = document.createElement("td");
+       td.textContent = cell;
+       tr.appendChild(td);
+@@ -14,4 +23,55 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function updateHeaderArrows() {
++  // Clear all arrows
++  for (const th of document.querySelectorAll("#servers th")) {
++    th.classList.remove("sorted");
++    const arrow = th.querySelector(".sort-arrow");
++    if (arrow) arrow.textContent = "";
++  }
++
++  // Highlight the active column
++  if (sortColumn) {
++    const active = document.querySelector(`#servers th[data-column="${sortColumn}"]`);
++    if (active) {
++      active.classList.add("sorted");
++      const arrow = active.querySelector(".sort-arrow");
++      if (arrow) arrow.textContent = sortDir === "asc" ? "\u25B2" : "\u25BC"; // ▲ or ▼
++    }
++  }
++}
++
++function handleHeaderClick(e) {
++  const th = e.target.closest("th");
++  if (!th) return;
++  const column = th.dataset.column;
++  if (!column) return;
++
++  if (sortColumn === column) {
++    // Toggle direction
++    sortDir = sortDir === "asc" ? "desc" : "asc";
++  } else {
++    sortColumn = column;
++    sortDir = "asc";
++  }
++
++  const sorted = [...SERVERS].sort((a, b) => {
++    const aVal = a[sortColumn];
++    const bVal = b[sortColumn];
++    if (aVal < bVal) return sortDir === "asc" ? -1 : 1;
++    if (aVal > bVal) return sortDir === "asc" ? 1 : -1;
++    return 0;
++  });
++
++  renderRows(sorted);
++  updateHeaderArrows();
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  renderRows(SERVERS);
++  updateHeaderArrows();
++
++  const thead = document.querySelector("#servers thead");
++  thead.addEventListener("click", handleHeaderClick);
++});
+diff --git a/index.html b/index.html
+index b7de369..aa6fb29 100644
+--- a/index.html
++++ b/index.html
+@@ -7,10 +7,15 @@
+ </head>
+ <body>
+   <h1>fleet</h1>
+-  <p>Servers currently registered, refreshed at deploy time.</p>
++  <p class="subtitle">Servers currently registered — click a column header to sort.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-column="name">Name <span class="sort-arrow"></span></th>
++        <th data-column="region">Region <span class="sort-arrow"></span></th>
++        <th data-column="uptimeDays" class="num">Uptime <span class="sort-arrow"></span></th>
++        <th data-column="memoryMB" class="num">Memory <span class="sort-arrow"></span></th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..6ce3cc0 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,108 @@
++*,
++*::before,
++*::after {
++  box-sizing: border-box;
++}
++
+ body {
+-  font-family: system-ui, sans-serif;
++  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 44rem;
++  padding: 0 1rem;
++  color: #1a1a1a;
++  background: #f7f8fa;
++}
++
++h1 {
++  margin-bottom: 0.25rem;
++  font-size: 1.6rem;
++}
++
++.subtitle {
++  margin-top: 0;
++  margin-bottom: 1.5rem;
++  color: #555;
++  font-size: 0.9rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  background: #fff;
++  border-radius: 8px;
++  overflow: hidden;
++  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+ }
+ 
+-th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
+-  text-align: left;
++thead {
++  background: #f0f1f3;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  padding: 0.55rem 0.75rem;
++  text-align: left;
++  font-weight: 600;
++  font-size: 0.85rem;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++  color: #444;
++  border-bottom: 2px solid #d0d3d8;
++  cursor: pointer;
++  user-select: none;
++  white-space: nowrap;
++  transition: background 0.15s;
++}
++
++th:hover {
++  background: #e3e5e8;
++}
++
++th.num {
++  text-align: right;
++}
++
++th .sort-arrow {
++  display: inline-block;
++  width: 1em;
++  margin-left: 0.15em;
++  color: #999;
++  font-size: 0.8em;
++  transition: color 0.15s;
++}
++
++th.sorted .sort-arrow {
++  color: #1a73e8;
++}
++
++td {
++  padding: 0.5rem 0.75rem;
++  border-bottom: 1px solid #eee;
++  font-size: 0.92rem;
++}
++
++td:nth-child(3),
++td:nth-child(4) {
++  text-align: right;
++  font-variant-numeric: tabular-nums;
++}
++
++tbody tr {
++  transition: background 0.12s;
++}
++
++tbody tr:nth-child(even) {
++  background: #fafbfc;
++}
++
++tbody tr:hover {
++  background: #e8f0fe;
++}
++
++/* Subtle animation when rows reorder */
++tbody {
++  transition: opacity 0.1s;
++}
++
++tbody.sorting {
++  opacity: 0.5;
+ }

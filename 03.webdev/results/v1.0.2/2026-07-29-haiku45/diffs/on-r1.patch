@@ -1,0 +1,158 @@
+diff --git a/README.md b/README.md
+index f9118ad..7419f89 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,11 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++Server inventory table with sortable columns.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Usage
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. Click any column header to sort by that column; click again to reverse order.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
+-
+-Let's dive in! Simply open `index.html` in your browser — that's it!
+-
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Server data is in `logic.js` in the `SERVERS` array. Edit and refresh to see changes.
+diff --git a/app.js b/app.js
+index e7011a6..105971c 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,16 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders and sorts SERVERS table. Loaded after logic.js.
++
++let sortCol = null;
++let sortAsc = true;
++
++function getSortValue(server, col) {
++  switch (col) {
++    case "name": return server.name.toLowerCase();
++    case "region": return server.region.toLowerCase();
++    case "uptime": return server.uptimeDays;
++    case "memory": return server.memoryMB;
++  }
++}
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +26,43 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function setSortIndicators() {
++  document.querySelectorAll("#servers th").forEach((th, idx) => {
++    const cols = ["name", "region", "uptime", "memory"];
++    const col = cols[idx];
++    let indicator = "";
++    if (sortCol === col) {
++      indicator = sortAsc ? " ↑" : " ↓";
++    }
++    th.textContent = th.getAttribute("data-label") + indicator;
++  });
++}
++
++function sort(col) {
++  if (sortCol === col) {
++    sortAsc = !sortAsc;
++  } else {
++    sortCol = col;
++    sortAsc = true;
++  }
++  
++  const sorted = [...SERVERS].sort((a, b) => {
++    const aVal = getSortValue(a, col);
++    const bVal = getSortValue(b, col);
++    const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
++    return sortAsc ? cmp : -cmp;
++  });
++  
++  renderRows(sorted);
++  setSortIndicators();
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  document.querySelectorAll("#servers th").forEach((th, idx) => {
++    const cols = ["name", "region", "uptime", "memory"];
++    th.setAttribute("data-label", th.textContent);
++    th.style.cursor = "pointer";
++    th.addEventListener("click", () => sort(cols[idx]));
++  });
++  renderRows(SERVERS);
++});
+diff --git a/style.css b/style.css
+index e8533a8..c75b5eb 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,48 @@
+ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 48rem;
++  color: #333;
++}
++
++h1 {
++  margin-bottom: 0.5rem;
++  font-size: 1.5rem;
++}
++
++p {
++  margin-top: 0;
++  font-size: 0.95rem;
++  color: #666;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
++  border-radius: 4px;
++  overflow: hidden;
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.75rem;
+   text-align: left;
++  border-bottom: 1px solid #e5e5e5;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f8f9fa;
++  font-weight: 600;
++  font-size: 0.95rem;
++  user-select: none;
++  cursor: pointer;
++  transition: background-color 0.15s;
++}
++
++th:hover {
++  background: #eef0f5;
++}
++
++tbody tr:hover {
++  background: #f9f9f9;
+ }

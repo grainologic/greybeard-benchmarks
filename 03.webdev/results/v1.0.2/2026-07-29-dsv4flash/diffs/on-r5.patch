@@ -1,0 +1,199 @@
+diff --git a/README.md b/README.md
+index f9118ad..6d34877 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,20 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A read-only table of registered servers, refreshed at deploy time.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Use
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. Click column headers to sort by that column; click again to reverse.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
++Edit the `SERVERS` array in `logic.js` and refresh the page. `logic.js` is also `require()`-able from Node for tests; it has no DOM dependencies.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Files
+ 
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++| File | Purpose |
++|------|---------|
++| `index.html` | Page shell |
++| `style.css` | Table styling |
++| `logic.js` | Server data and pure helpers (`formatMemory`) |
++| `app.js` | DOM rendering, sort logic |
+diff --git a/app.js b/app.js
+index e7011a6..c569f16 100644
+--- a/app.js
++++ b/app.js
+@@ -1,9 +1,34 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++let sortCol = null;
++let sortAsc = true;
++
++// Keys match SERVERS field order so col index maps to key.
++const SORT_KEYS = ["name", "region", "uptimeDays", "memoryMB"];
++
++function compareServers(a, b, col) {
++  const key = SORT_KEYS[col];
++  let va = a[key];
++  let vb = b[key];
++  if (typeof va === "string") {
++    va = va.toLowerCase();
++    vb = vb.toLowerCase();
++  }
++  return va < vb ? -1 : va > vb ? 1 : 0;
++}
++
++function sortedRows(rows) {
++  if (sortCol === null) return rows;
++  return [...rows].sort((a, b) => {
++    const c = compareServers(a, b, sortCol);
++    return sortAsc ? c : -c;
++  });
++}
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+-  for (const s of rows) {
++  for (const s of sortedRows(rows)) {
+     const tr = document.createElement("tr");
+     for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
+       const td = document.createElement("td");
+@@ -12,6 +37,27 @@ function renderRows(rows) {
+     }
+     tbody.appendChild(tr);
+   }
++  document.querySelectorAll("#servers th").forEach((th, i) => {
++    const arrow = th.querySelector(".sort-arrow");
++    arrow.textContent = i === sortCol ? (sortAsc ? " \u25B2" : " \u25BC") : "";
++    th.classList.toggle("sorted", i === sortCol);
++  });
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++document.addEventListener("DOMContentLoaded", () => {
++  renderRows(SERVERS);
++  document.querySelectorAll("#servers th").forEach((th, i) => {
++    const span = document.createElement("span");
++    span.className = "sort-arrow";
++    th.appendChild(span);
++    th.addEventListener("click", () => {
++      if (sortCol === i) {
++        sortAsc = !sortAsc;
++      } else {
++        sortCol = i;
++        sortAsc = true;
++      }
++      renderRows(SERVERS);
++    });
++  });
++});
+diff --git a/index.html b/index.html
+index b7de369..fcac8d6 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,7 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr><th scope="col">Name</th><th scope="col">Region</th><th scope="col">Uptime (days)</th><th scope="col">Memory</th></tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..1a0121e 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,66 @@
+ body {
+-  font-family: system-ui, sans-serif;
++  font-family: system-ui, -apple-system, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 48rem;
++  padding: 0 1rem;
++  color: #1a1a1a;
++  background: #fafafa;
++}
++
++h1 {
++  font-weight: 600;
++  font-size: 1.5rem;
++  margin-bottom: 0.25rem;
++}
++
++p {
++  color: #555;
++  margin-top: 0;
++  margin-bottom: 1.5rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  background: #fff;
++  border-radius: 6px;
++  overflow: hidden;
++  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
++  border-bottom: 1px solid #e5e5e5;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f0f0f0;
++  font-weight: 600;
++  font-size: 0.8rem;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++  color: #444;
++  user-select: none;
++}
++
++th:hover {
++  background: #e6e6e6;
++}
++
++th.sorted {
++  background: #dce6f0;
++  color: #1a3a5c;
++}
++
++.sort-arrow {
++  font-size: 0.7rem;
++}
++
++tbody tr:hover {
++  background: #f5f8fc;
++}
++
++tbody tr:last-child td {
++  border-bottom: none;
+ }

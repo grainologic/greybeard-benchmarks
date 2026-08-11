@@ -1,0 +1,62 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..5524bb1 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -5,6 +5,7 @@ Output is the matching lines verbatim, oldest first. A summary goes to
+ stderr so the line output stays pipeable.
+ """
+ 
++import argparse
+ import os
+ import sys
+ 
+@@ -17,33 +18,37 @@ def matches(line, level):
+     return level is None or f" {level} " in f" {line} "
+ 
+ 
+-def tail(path, level):
+-    """Return the last TAIL_LIMIT lines of the file that match level."""
++def tail(path, level, limit=TAIL_LIMIT):
++    """Return the last limit lines of the file that match level."""
+     kept = []
+     with open(path, encoding="utf-8", errors="replace") as f:
+         for raw in f:
+             line = raw.rstrip("\n")
+             if line and matches(line, level):
+                 kept.append(line)
+-                if len(kept) > TAIL_LIMIT:
++                if len(kept) > limit:
+                     kept.pop(0)
+     return kept
+ 
+ 
+ def main(argv):
+-    if not 1 <= len(argv) <= 2 or argv[0] in ("-h", "--help"):
+-        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR]", file=sys.stderr)
+-        return 2
+-    path = argv[0]
+-    level = argv[1] if len(argv) == 2 else None
+-    if level is not None and level not in LEVELS:
+-        print(f"logtail: unknown level: {level}", file=sys.stderr)
+-        return 2
++    parser = argparse.ArgumentParser(prog="logtail.py")
++    parser.add_argument("path", help="log file to read")
++    parser.add_argument("level", nargs="?", choices=LEVELS)
++    parser.add_argument(
++        "-n", "--limit", type=int, default=TAIL_LIMIT,
++        help=f"number of matching lines to show (default: {TAIL_LIMIT})",
++    )
++    args = parser.parse_args(argv)
++    if args.limit < 0:
++        parser.error("limit must be non-negative")
++    path = args.path
++    level = args.level
+     if not os.path.isfile(path):
+         print(f"logtail: not a file: {path}", file=sys.stderr)
+         return 2
+ 
+-    lines = tail(path, level)
++    lines = tail(path, level, args.limit)
+     for line in lines:
+         print(line)
+     label = level or "any level"

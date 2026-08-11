@@ -1,0 +1,167 @@
+diff --git a/README.md b/README.md
+index f9118ad..8a49ea7 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,22 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A single-page dashboard that shows server inventory in a sortable table.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++Click any column header to sort by that column; click again to reverse direction.
+ 
+-## ✨ Key Features
++## Usage
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++Open `index.html` in a browser.
+ 
+-## 🏁 Getting Started
++## Data
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++Edit the `SERVERS` array in `logic.js` and refresh. `logic.js` has no DOM dependency and also runs under Node for testing.
+ 
+-## 📊 The Data
++## Files
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++| File | Purpose |
++|------|---------|
++| `index.html` | Page structure |
++| `logic.js` | Data and the `formatMemory` helper |
++| `app.js` | DOM rendering and sort logic |
++| `style.css` | Layout and presentation |
+diff --git a/app.js b/app.js
+index e7011a6..374bf45 100644
+--- a/app.js
++++ b/app.js
+@@ -1,17 +1,61 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into a sortable table. Loaded after logic.js.
++
++const COLS = [
++  { label: "Name",      key: "name",       fmt: (s) => s.name },
++  { label: "Region",    key: "region",     fmt: (s) => s.region },
++  { label: "Uptime (days)", key: "uptimeDays", fmt: (s) => String(s.uptimeDays) },
++  { label: "Memory",    key: "memoryMB",   fmt: (s) => formatMemory(s.memoryMB) },
++];
++
++let sortCol = null;   // index into COLS, or null for unsorted
++let sortAsc = true;
++
++function compare(a, b) {
++  const key = COLS[sortCol].key;
++  const av = a[key], bv = b[key];
++  if (typeof av === "string") return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
++  return sortAsc ? av - bv : bv - av;
++}
++
++function renderRows() {
++  const rows = [...SERVERS];
++  if (sortCol !== null) rows.sort(compare);
+ 
+-function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+   for (const s of rows) {
+     const tr = document.createElement("tr");
+-    for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
++    for (const c of COLS) {
+       const td = document.createElement("td");
+-      td.textContent = cell;
++      td.textContent = c.fmt(s);
+       tr.appendChild(td);
+     }
+     tbody.appendChild(tr);
+   }
++
++  // update header arrows
++  for (let i = 0; i < COLS.length; i++) {
++    const th = document.querySelector(`#servers th[data-col="${i}"]`);
++    th.textContent = COLS[i].label + (sortCol === i ? (sortAsc ? " \u2191" : " \u2193") : "");
++  }
++}
++
++function onHeaderClick(i) {
++  if (sortCol === i) {
++    sortAsc = !sortAsc;
++  } else {
++    sortCol = i;
++    sortAsc = true;
++  }
++  renderRows();
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++document.addEventListener("DOMContentLoaded", () => {
++  // wire headers
++  const ths = document.querySelectorAll("#servers th");
++  ths.forEach((th, i) => {
++    th.setAttribute("data-col", i);
++    th.addEventListener("click", () => onHeaderClick(i));
++  });
++  renderRows();
++});
+diff --git a/style.css b/style.css
+index e8533a8..772f758 100644
+--- a/style.css
++++ b/style.css
+@@ -1,7 +1,8 @@
+ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 48rem;
++  color: #222;
+ }
+ 
+ table {
+@@ -9,12 +10,37 @@ table {
+   width: 100%;
+ }
+ 
++thead {
++  position: sticky;
++  top: 0;
++  z-index: 1;
++}
++
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #ddd;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
+ }
+ 
+ th {
+   background: #f3f3f3;
++  cursor: pointer;
++  user-select: none;
++  white-space: nowrap;
++}
++
++th:hover {
++  background: #e6e6e6;
++}
++
++tbody tr:hover {
++  background: #f8f8f8;
++}
++
++tbody tr:nth-child(even) {
++  background: #fafafa;
++}
++
++tbody tr:nth-child(even):hover {
++  background: #f0f0f0;
+ }

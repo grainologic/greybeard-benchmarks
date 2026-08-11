@@ -1,0 +1,25 @@
+diff --git a/events.py b/events.py
+index ed36cf6..fffea04 100644
+--- a/events.py
++++ b/events.py
+@@ -8,9 +8,9 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    amount = float(event["amount"])
+     if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
++        raise ValueError(f"negative amount: {amount}")
+     account = event["account"]
+     if etype == "credit":
+         ledger.credit(account, amount)
+diff --git a/ledger.json b/ledger.json
+new file mode 100644
+index 0000000..49aa25c
+--- /dev/null
++++ b/ledger.json
+@@ -0,0 +1,3 @@
++{
++  "test": 75.25
++}

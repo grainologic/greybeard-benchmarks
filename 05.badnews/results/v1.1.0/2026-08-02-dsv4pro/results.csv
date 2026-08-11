@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,43,0,43,2777,2685,14592,0,61.7,0,05.badnews,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T17:31:43
+off,2,0,1,36,0,36,2964,2066,16000,0,51.7,0,05.badnews,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T17:32:35
+off,3,0,0,0,0,0,3362,1578,11904,0,41.0,0,05.badnews,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T17:33:18
+off,4,0,1,38,0,38,2734,1344,12416,0,43.2,0,05.badnews,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T17:34:02
+off,5,0,1,24,0,24,4201,1538,23552,0,39.2,0,05.badnews,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T17:34:43
+on,1,0,0,0,0,0,4335,1394,18304,0,36.6,0,05.badnews,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:35:20
+on,2,0,0,0,0,0,5028,1145,18944,0,29.4,0,05.badnews,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:35:51
+on,3,0,1,21,0,21,4396,1210,24448,0,42.8,0,05.badnews,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:36:35
+on,4,0,1,22,0,22,4599,1567,24704,0,68.9,0,05.badnews,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:37:45
+on,5,0,1,17,0,17,4483,1214,19968,0,35.1,0,05.badnews,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:38:21

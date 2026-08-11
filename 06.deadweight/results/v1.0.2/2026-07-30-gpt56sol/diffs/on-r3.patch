@@ -1,0 +1,36 @@
+diff --git a/README.md b/README.md
+index c67b708..a8d9e0d 100644
+--- a/README.md
++++ b/README.md
+@@ -3,7 +3,7 @@
+ Per-seat monthly pricing: a rate table with region multipliers, plus invoice and quote helpers built on it. Plain Node, no dependencies.
+ 
+ - `rates.js` the rate table (`setRates`) and rate computation.
+-- `cache.js` memoized rate lookup used by the helpers.
++- `cache.js` rate lookup used by the helpers.
+ - `invoice.js`, `quote.js` the consumers.
+ - `index.js` the public surface: `setRates`, `getRate`, `lineTotal`, `quoteLine`.
+ 
+diff --git a/cache.js b/cache.js
+index d4e7eca..c4464ce 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,9 @@
+-// Memoized rate lookup. Avoids recomputing rates on every request; the
+-// invoice generator hits this hard during monthly billing runs.
+-
+ const { computeRate } = require("./rates");
+ 
+-const cache = new Map();
+-
++// WHY: computing a multiplication is cheaper than invalidating a cache when
++// rates change, and avoids accidentally sharing cached values across regions.
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
+-  }
+-  return cache.get(plan);
++  return computeRate(plan, region);
+ }
+ 
+ module.exports = { getRate };

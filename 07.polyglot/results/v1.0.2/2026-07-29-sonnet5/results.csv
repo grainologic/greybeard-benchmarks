@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,135,12,123,40,6026,167440,27241,456.1,0,07.polyglot,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T21:16:27
+off,3,0,4,108,12,96,38,5448,158407,14542,79.9,0,07.polyglot,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T21:23:37
+off,4,0,4,108,12,96,26,5052,162855,26403,67.5,0,07.polyglot,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T21:24:49
+off,5,0,4,89,12,77,32,4919,135634,13327,66.6,0,07.polyglot,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T21:26:01
+on,1,0,4,82,10,72,28,3799,133141,12682,56.6,0,07.polyglot,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:27:02
+on,2,0,4,62,12,50,34,5097,173588,16002,73.4,0,07.polyglot,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:28:21
+on,3,0,5,62,10,52,48,5820,456520,28054,107.7,0,07.polyglot,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:30:13
+on,4,0,4,58,10,48,32,4493,163239,15208,67.8,0,07.polyglot,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:31:26
+on,5,0,4,77,12,65,36,5223,297846,23599,78.0,0,07.polyglot,claude-sonnet-5,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:32:49
+off,2,0,4,111,12,99,64,8195,595160,27592,132.8,0,07.polyglot,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29T21:35:25

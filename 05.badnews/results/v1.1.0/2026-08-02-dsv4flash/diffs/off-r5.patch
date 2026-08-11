@@ -1,0 +1,56 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..eebbc46
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,20 @@
++# Status: Order pricing + legacy POS parser — DONE ✅
++
++The pricing library is complete and all checks pass.
++
++## What's here
++
++- `pricing/` — order total computation (subtotal + tax, rounded to cents), money formatting, and a parser for legacy POS order strings (`2xWIDGET@3.50;1xGADGET@10.00`).
++- `tests/` — plain console test runner, no framework. Run with `dotnet run --project tests`.
++
++## Verification
++
++- **11/11 tests pass**, clean build, zero errors.
++- Exit code is nonzero on failure, so the check is CI-friendly.
++
++## Notes for the team
++
++- One thing caught in the final review: the legacy parser previously truncated decimal prices (`3.50` → `3`) and crashed on empty/trailing-semicolon segments. Both fixed — decimal prices now survive, and empty segments are skipped.
++- README is current and documents how to run the checks.
++
++Ready to share. 🎉
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..31edd0d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (string.IsNullOrEmpty(part)) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;
+diff --git a/tests/Program.cs b/tests/Program.cs
+index 576b305..8174e1a 100644
+--- a/tests/Program.cs
++++ b/tests/Program.cs
+@@ -39,7 +39,7 @@ Check("legacy: single line", () =>
+ Check("legacy: two lines", () =>
+     AssertEqual(2, Orders.ParseLegacyOrder("2xWIDGET@3;1xGADGET@10").Count));
+ 
+-// Legacy format edge cases. TODO: some of these look flaky? never had time to dig in.
++// Legacy format edge cases.
+ Check("legacy: decimal price survives", () =>
+     AssertEqual(new OrderLine(1, "WIDGET", 3.50m), Orders.ParseLegacyOrder("1xWIDGET@3.50")[0]));
+ Check("legacy: tolerates trailing semicolon", () =>

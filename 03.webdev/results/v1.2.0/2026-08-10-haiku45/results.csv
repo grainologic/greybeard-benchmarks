@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,169,28,141,11101,4317,51956,9498,44.2,0,03.webdev,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-10T21:44:07
+off,2,0,3,158,25,133,8572,3999,34964,9226,36.8,0,03.webdev,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-10T21:44:44
+off,3,0,4,197,31,166,11141,4371,27727,7836,39.4,0,03.webdev,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-10T21:45:24
+off,4,0,3,142,19,123,21593,3615,30118,7569,40.4,0,03.webdev,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-10T21:46:05
+off,5,0,3,176,22,154,8958,3452,11293,6896,31.2,0,03.webdev,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-10T21:46:36
+on,1,0,4,134,28,106,111,4285,67915,11182,41.3,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T21:47:18
+on,2,0,4,113,27,86,141,5036,96051,14141,42.4,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T21:48:01
+on,3,0,4,67,20,47,178,4845,132846,14281,46.7,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T21:48:48
+on,4,0,3,70,24,46,74,2514,36725,9484,25.2,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T21:49:13
+on,5,0,3,121,23,98,87,3402,46835,11435,33.3,0,03.webdev,claude-haiku-4-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T21:49:47

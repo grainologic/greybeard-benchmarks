@@ -1,0 +1,231 @@
+diff --git a/README.md b/README.md
+index f9118ad..bf2b5db 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,42 @@
+ # 🚀 Fleet — Your Ultimate Server Dashboard!
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
+-
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++Fleet is a lightweight, zero-dependency server dashboard that gives you clear visibility into your infrastructure at a glance.
+ 
+ ## ✨ Key Features
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++- **Sortable columns** — Click any header to sort by that field. Click again to reverse order.
++- **Blazingly fast** — Pure vanilla JS, no framework overhead!
++- **Beautiful & intuitive** — Clean, modern design that's easy on the eyes
++- **Zero configuration** — Just open in a browser and go!
+ 
+ ## 🏁 Getting Started
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++Simply open `index.html` in your browser. That's it!
++
++```bash
++# Or serve it locally:
++python3 -m http.server 8000
++# Then visit http://localhost:8000
++```
++
++## 📊 Managing Your Data
++
++Server data lives in `logic.js` — just edit the `SERVERS` array and refresh your browser:
++
++```javascript
++const SERVERS = [
++  { name: "server-name", region: "us-east", uptimeDays: 123, memoryMB: 16384 },
++  // ... add more servers
++];
++```
+ 
+-## 📊 The Data
++## 🎯 How to Use
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++1. **View servers** — All registered servers appear in the table
++2. **Sort by any column** — Click column headers (Name, Region, Uptime, Memory) to sort
++3. **Toggle direction** — Click the same header again to reverse sort order
++4. **Visual feedback** — Sort arrows indicate which column is active and its direction
+ 
+ ## 🤝 Contributing
+ 
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++We welcome contributions! Feel free to open PRs with improvements, bug fixes, or new features.
+diff --git a/app.js b/app.js
+index e7011a6..cc97f7e 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,9 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table with sorting. Loaded after logic.js.
++
++let currentSortColumn = null;
++let currentSortOrder = "asc"; // "asc" or "desc"
++
++const COLUMN_KEYS = ["name", "region", "uptimeDays", "memoryMB"];
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +19,59 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function sortServers(colIndex) {
++  const colKey = COLUMN_KEYS[colIndex];
++  
++  // Toggle sort order if clicking the same column
++  if (currentSortColumn === colIndex) {
++    currentSortOrder = currentSortOrder === "asc" ? "desc" : "asc";
++  } else {
++    currentSortColumn = colIndex;
++    currentSortOrder = "asc";
++  }
++  
++  // Sort the data
++  const sorted = [...SERVERS].sort((a, b) => {
++    let aVal = a[colKey];
++    let bVal = b[colKey];
++    
++    // Handle numeric comparisons
++    if (typeof aVal === "number") {
++      return currentSortOrder === "asc" ? aVal - bVal : bVal - aVal;
++    }
++    
++    // Handle string comparisons (case-insensitive)
++    aVal = String(aVal).toLowerCase();
++    bVal = String(bVal).toLowerCase();
++    
++    if (currentSortOrder === "asc") {
++      return aVal.localeCompare(bVal);
++    } else {
++      return bVal.localeCompare(aVal);
++    }
++  });
++  
++  // Update UI
++  updateSortIndicators();
++  renderRows(sorted);
++}
++
++function updateSortIndicators() {
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, idx) => {
++    th.classList.remove("sort-asc", "sort-desc");
++    if (idx === currentSortColumn) {
++      th.classList.add(currentSortOrder === "asc" ? "sort-asc" : "sort-desc");
++    }
++  });
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  // Render initial data
++  renderRows(SERVERS);
++  
++  // Add click handlers to headers
++  document.querySelectorAll("#servers th").forEach((th, idx) => {
++    th.addEventListener("click", () => sortServers(idx));
++  });
++});
+diff --git a/style.css b/style.css
+index e8533a8..3bc0b05 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,88 @@
+ body {
+-  font-family: system-ui, sans-serif;
++  font-family: system-ui, -apple-system, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 50rem;
++  padding: 0 1rem;
++  color: #333;
++}
++
++h1 {
++  font-size: 1.8rem;
++  margin-bottom: 0.25rem;
++  font-weight: 600;
++}
++
++p {
++  color: #666;
++  margin: 0 0 2rem 0;
++  font-size: 0.95rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
++  border-radius: 6px;
++  overflow: hidden;
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.875rem 1rem;
+   text-align: left;
++  border-bottom: 1px solid #e0e0e0;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: linear-gradient(135deg, #f8f9fa 0%, #f0f2f5 100%);
++  font-weight: 600;
++  font-size: 0.9rem;
++  cursor: pointer;
++  user-select: none;
++  transition: background-color 0.2s ease;
++  color: #2c3e50;
++  position: relative;
++  padding-right: 1.8rem;
++}
++
++th:hover {
++  background: linear-gradient(135deg, #f0f2f5 0%, #e8ecf0 100%);
++}
++
++th::after {
++  content: "";
++  position: absolute;
++  right: 0.5rem;
++  top: 50%;
++  transform: translateY(-50%);
++  width: 12px;
++  height: 12px;
++  opacity: 0.3;
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4h8M2 8h8' stroke='%232c3e50' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
++  background-repeat: no-repeat;
++  background-position: center;
++}
++
++th.sort-asc::after,
++th.sort-desc::after {
++  opacity: 1;
++}
++
++th.sort-asc::after {
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2v8M3 6l3-3 3 3' stroke='%232c3e50' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
++}
++
++th.sort-desc::after {
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 10V2M3 6l3 3 3-3' stroke='%232c3e50' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
++}
++
++tbody tr {
++  transition: background-color 0.15s ease;
++}
++
++tbody tr:hover {
++  background-color: #f8f9fa;
++}
++
++tbody tr:last-child td {
++  border-bottom: none;
+ }

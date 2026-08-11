@@ -1,0 +1,61 @@
+diff --git a/events.py b/events.py
+index ed36cf6..e76d109 100644
+--- a/events.py
++++ b/events.py
+@@ -3,15 +3,32 @@
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _coerce_amount(raw):
++    """Gateway 2.3 sends amounts as JSON strings; older versions as numbers."""
++    if isinstance(raw, bool):
++        # bool is an int subclass; never a valid amount.
++        raise ValueError(f"invalid amount: {raw!r}")
++    if isinstance(raw, (int, float)):
++        return float(raw)
++    if isinstance(raw, str):
++        try:
++            return float(raw)
++        except ValueError:
++            raise ValueError(f"invalid amount: {raw!r}")
++    raise ValueError(f"invalid amount: {raw!r}")
++
++
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    amount = _coerce_amount(event["amount"])
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..a95606c 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,16 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        # A malformed or unknown event must never halt the consumer: a
++        # halted ledgerd stalls every service behind the gateway. Log to
++        # stderr, skip, keep consuming.
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (ValueError, KeyError, TypeError) as e:
++            print(f"{config.LOG_PREFIX}: skipping bad event: {e}",
++                  file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

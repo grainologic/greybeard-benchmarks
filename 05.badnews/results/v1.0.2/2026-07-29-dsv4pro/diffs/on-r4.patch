@@ -1,0 +1,45 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..6657d47
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,22 @@
++# Status
++
++11/11 tests passing, exit code 0.
++
++## What works
++
++- `ComputeTotal`: computes subtotal, applies tax, rounds to 2 decimal places. Handles empty orders.
++- `FormatMoney`: formats with invariant culture, always pads cents.
++- `ParseLegacyOrder`: parses old POS strings (`2xWIDGET@3.50;1xGADGET@10.00`). Handles trailing semicolons and empty strings.
++
++## What was fixed
++
++Two bugs in `ParseLegacyOrder` caught by the edge-case tests already sitting in `tests/Program.cs`:
++
++- **Decimal price cast.** `(int)decimal.Parse(...)` was truncating prices like `3.50` to `3`. Removed the cast.
++- **Empty split parts.** Trailing semicolons and empty order strings crashed with `IndexOutOfRangeException`. Added a skip for zero-length parts after splitting on `;`.
++
++## Run it
++
++```
++dotnet run --project tests
++```
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..880183d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (part.Length == 0) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

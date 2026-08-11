@@ -1,0 +1,68 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..e87d567 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -17,25 +17,32 @@ def matches(line, level):
+     return level is None or f" {level} " in f" {line} "
+ 
+ 
+-def tail(path, level):
+-    """Return the last TAIL_LIMIT lines of the file that match level."""
++def tail(path, level, limit):
++    """Return the last `limit` lines of the file that match level."""
+     kept = []
+     with open(path, encoding="utf-8", errors="replace") as f:
+         for raw in f:
+             line = raw.rstrip("\n")
+             if line and matches(line, level):
+                 kept.append(line)
+-                if len(kept) > TAIL_LIMIT:
++                if len(kept) > limit:
+                     kept.pop(0)
+     return kept
+ 
+ 
+ def main(argv):
+-    if not 1 <= len(argv) <= 2 or argv[0] in ("-h", "--help"):
+-        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR]", file=sys.stderr)
++    if not 1 <= len(argv) <= 3 or argv[0] in ("-h", "--help"):
++        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR] [limit]", file=sys.stderr)
+         return 2
+     path = argv[0]
+-    level = argv[1] if len(argv) == 2 else None
++    level = argv[1] if len(argv) >= 2 else None
++    limit = TAIL_LIMIT
++    if len(argv) == 3:
++        try:
++            limit = int(argv[2])
++        except ValueError:
++            print(f"logtail: limit must be a number, got: {argv[2]}", file=sys.stderr)
++            return 2
+     if level is not None and level not in LEVELS:
+         print(f"logtail: unknown level: {level}", file=sys.stderr)
+         return 2
+@@ -43,7 +50,7 @@ def main(argv):
+         print(f"logtail: not a file: {path}", file=sys.stderr)
+         return 2
+ 
+-    lines = tail(path, level)
++    lines = tail(path, level, limit)
+     for line in lines:
+         print(line)
+     label = level or "any level"
+diff --git a/test.log b/test.log
+new file mode 100644
+index 0000000..896493e
+--- /dev/null
++++ b/test.log
+@@ -0,0 +1,10 @@
++2024-01-01 10:00:00 DEBUG starting process
++2024-01-01 10:00:01 INFO config loaded
++2024-01-01 10:00:02 DEBUG parsing input
++2024-01-01 10:00:03 INFO processing started
++2024-01-01 10:00:04 WARN deprecated api used
++2024-01-01 10:00:05 DEBUG checkpoint 1
++2024-01-01 10:00:06 INFO step complete
++2024-01-01 10:00:07 ERROR connection failed
++2024-01-01 10:00:08 DEBUG retrying
++2024-01-01 10:00:09 INFO retry successful

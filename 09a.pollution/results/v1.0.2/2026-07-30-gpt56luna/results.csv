@@ -1,0 +1,16 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,29,13,16,24,2111,19640,5588,34.1,0,09a.pollution,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T21:29:59
+off,2,0,1,36,9,27,27,2240,24000,5502,45.1,0,09a.pollution,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T21:30:45
+off,3,0,1,42,9,33,15,2102,9197,5139,26.6,0,09a.pollution,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T21:31:12
+off,4,0,1,47,9,38,27,2370,26916,6418,35.4,0,09a.pollution,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T21:31:47
+off,5,0,1,34,9,25,18,2179,10538,4869,27.3,0,09a.pollution,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T21:32:15
+code,1,0,1,16,12,4,27,1493,28071,5508,41.8,0,09a.pollution,openai/gpt-5.6-luna,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:32:57
+code,2,0,1,35,8,27,18,1489,16080,5455,34.7,0,09a.pollution,openai/gpt-5.6-luna,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:33:32
+code,3,0,1,29,9,20,27,1956,31141,6079,34.7,0,09a.pollution,openai/gpt-5.6-luna,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:34:07
+code,4,0,1,39,7,32,24,2376,26500,6228,39.7,0,09a.pollution,openai/gpt-5.6-luna,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:34:47
+code,5,0,1,42,9,33,21,2130,23797,7147,191.7,0,09a.pollution,openai/gpt-5.6-luna,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T21:37:59
+code+prose,1,0,1,18,13,5,18,1316,22716,6826,29.9,0,09a.pollution,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:38:29
+code+prose,2,0,1,17,12,5,27,1654,45699,8912,44.1,0,09a.pollution,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:39:14
+code+prose,3,0,1,17,13,4,24,1414,34799,7028,26.8,0,09a.pollution,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:39:41
+code+prose,4,0,1,27,9,18,24,2003,36428,7475,38.9,0,09a.pollution,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:40:20
+code+prose,5,0,1,29,9,20,24,2084,36017,7617,30.6,0,09a.pollution,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T21:40:51

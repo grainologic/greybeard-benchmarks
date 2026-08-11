@@ -1,0 +1,243 @@
+diff --git a/README.md b/README.md
+index f9118ad..6c0c4e1 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,31 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A static table of registered servers. No build step, no framework: open
++`index.html` in a browser.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Files
+ 
+-## ✨ Key Features
++- `logic.js` - the `SERVERS` data array, column definitions, and the
++  `formatMemory` / `sortServers` helpers. Has no DOM code, so it also runs
++  under plain `node` (`node -e "require('./logic.js')"`).
++- `app.js` - renders the table from `logic.js` and wires up click-to-sort
++  on the column headers.
++- `index.html`, `style.css` - markup and styling.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Sorting
+ 
+-## 🏁 Getting Started
++Click a column header to sort by that column; click again to reverse the
++direction. The active column shows an arrow (up for ascending, down for
++descending); unsorted columns show a neutral double-headed arrow. Headers
++are keyboard-focusable and respond to Enter/Space, and set `aria-sort` for
++screen readers.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Updating the data
+ 
+-## 📊 The Data
++Edit the `SERVERS` array in `logic.js` and reload the page. Each entry
++needs `name`, `region`, `uptimeDays`, and `memoryMB`.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Adding a column means adding an entry to `COLUMNS` in `logic.js` (with a
++`key` function used for sorting and a `format` function used for display)
++and adding the matching field to each row in `SERVERS`. `app.js` and the
++table markup read `COLUMNS` directly, so no other changes are needed.
+diff --git a/app.js b/app.js
+index e7011a6..8c8be7d 100644
+--- a/app.js
++++ b/app.js
+@@ -1,17 +1,61 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table, sortable by clicking a header.
++// Loaded after logic.js.
++
++let sortState = { columnIndex: null, direction: "asc" };
++
++function renderHead() {
++  const headRow = document.querySelector("#servers thead tr");
++  headRow.innerHTML = "";
++  COLUMNS.forEach((col, i) => {
++    const th = document.createElement("th");
++    th.textContent = col.label;
++    th.tabIndex = 0;
++    th.setAttribute("role", "button");
++    if (sortState.columnIndex === i) {
++      th.setAttribute("aria-sort", sortState.direction === "asc" ? "ascending" : "descending");
++      th.classList.add(sortState.direction === "asc" ? "sort-asc" : "sort-desc");
++    } else {
++      th.setAttribute("aria-sort", "none");
++    }
++    const activate = () => {
++      if (sortState.columnIndex === i) {
++        sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
++      } else {
++        sortState = { columnIndex: i, direction: "asc" };
++      }
++      render();
++    };
++    th.addEventListener("click", activate);
++    th.addEventListener("keydown", (e) => {
++      if (e.key === "Enter" || e.key === " ") {
++        e.preventDefault();
++        activate();
++      }
++    });
++    headRow.appendChild(th);
++  });
++}
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+   for (const s of rows) {
+     const tr = document.createElement("tr");
+-    for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
++    for (const col of COLUMNS) {
+       const td = document.createElement("td");
+-      td.textContent = cell;
++      td.textContent = col.format(s);
+       tr.appendChild(td);
+     }
+     tbody.appendChild(tr);
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function render() {
++  renderHead();
++  const rows = sortState.columnIndex === null
++    ? SERVERS
++    : sortServers(SERVERS, sortState.columnIndex, sortState.direction);
++  renderRows(rows);
++}
++
++document.addEventListener("DOMContentLoaded", render);
+diff --git a/index.html b/index.html
+index b7de369..c943e05 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,7 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr></tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/logic.js b/logic.js
+index b32f41b..de290f6 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,27 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++// Column definitions: `key` reads the raw value used for sorting (memory
++// sorts by MB, not the formatted string), `format` is what gets displayed.
++const COLUMNS = [
++  { label: "Name", key: (s) => s.name, format: (s) => s.name },
++  { label: "Region", key: (s) => s.region, format: (s) => s.region },
++  { label: "Uptime (days)", key: (s) => s.uptimeDays, format: (s) => String(s.uptimeDays) },
++  { label: "Memory", key: (s) => s.memoryMB, format: (s) => formatMemory(s.memoryMB) },
++];
++
++function sortServers(rows, columnIndex, direction) {
++  const { key } = COLUMNS[columnIndex];
++  const sign = direction === "desc" ? -1 : 1;
++  return [...rows].sort((a, b) => {
++    const av = key(a);
++    const bv = key(b);
++    if (av < bv) return -1 * sign;
++    if (av > bv) return 1 * sign;
++    return 0;
++  });
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, COLUMNS, sortServers };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..1e20fe5 100644
+--- a/style.css
++++ b/style.css
+@@ -2,19 +2,69 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #1a1a1a;
++}
++
++h1 {
++  margin-bottom: 0.2rem;
++}
++
++p {
++  color: #555;
++  margin-top: 0;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #e0e0e0;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
+ }
+ 
+ th {
+   background: #f3f3f3;
++  cursor: pointer;
++  user-select: none;
++  position: relative;
++  white-space: nowrap;
++}
++
++th:hover {
++  background: #e8e8e8;
++}
++
++th:focus-visible {
++  outline: 2px solid #3b82f6;
++  outline-offset: -2px;
++}
++
++th::after {
++  content: "";
++  display: inline-block;
++  width: 0.6em;
++  margin-left: 0.3em;
++  opacity: 0.3;
++}
++
++th[aria-sort="none"]::after {
++  content: "↕";
++}
++
++th.sort-asc::after {
++  content: "↑";
++  opacity: 1;
++}
++
++th.sort-desc::after {
++  content: "↓";
++  opacity: 1;
++}
++
++tbody tr:hover {
++  background: #fafafa;
+ }

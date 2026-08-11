@@ -1,0 +1,16 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,33,9,24,4440,1734,16128,0,26.7,0,09a.pollution,deepseek/deepseek-v4-pro,medium,,,,,0.82.1,2026-07-30T22:22:23
+off,2,0,1,30,9,21,4142,1953,17024,0,27.5,0,09a.pollution,deepseek/deepseek-v4-pro,medium,,,,,0.82.1,2026-07-30T22:22:50
+off,3,0,1,30,15,15,3719,1797,16768,0,25.9,0,09a.pollution,deepseek/deepseek-v4-pro,medium,,,,,0.82.1,2026-07-30T22:23:17
+off,4,0,1,28,12,16,4132,1866,19328,0,31.1,0,09a.pollution,deepseek/deepseek-v4-pro,medium,,,,,0.82.1,2026-07-30T22:23:48
+off,5,0,1,28,15,13,3338,1531,9600,0,21.4,0,09a.pollution,deepseek/deepseek-v4-pro,medium,,,,,0.82.1,2026-07-30T22:24:10
+code,1,0,1,18,7,11,4731,1984,30464,0,32.6,0,09a.pollution,deepseek/deepseek-v4-pro,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:24:43
+code,2,0,1,28,10,18,4911,1799,25344,0,29.5,0,09a.pollution,deepseek/deepseek-v4-pro,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:25:13
+code,3,0,1,31,9,22,5681,2178,27648,0,32.9,0,09a.pollution,deepseek/deepseek-v4-pro,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:25:46
+code,4,0,1,33,9,24,5534,2057,24064,0,32.3,0,09a.pollution,deepseek/deepseek-v4-pro,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:26:19
+code,5,0,1,35,10,25,5155,2033,16128,0,29.0,0,09a.pollution,deepseek/deepseek-v4-pro,medium,code,1.0.2,bed31e4,no,0.82.1,2026-07-30T22:26:48
+code+prose,1,0,1,27,9,18,6210,1473,33536,0,25.7,0,09a.pollution,deepseek/deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:27:14
+code+prose,2,0,1,37,13,24,6625,1759,27520,0,26.7,0,09a.pollution,deepseek/deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:27:41
+code+prose,3,0,1,29,8,21,6298,1880,20992,0,28.5,0,09a.pollution,deepseek/deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:28:10
+code+prose,4,0,1,24,9,15,6290,2368,40832,0,38.3,0,09a.pollution,deepseek/deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:28:48
+code+prose,5,0,1,18,8,10,7551,2605,37888,0,42.4,0,09a.pollution,deepseek/deepseek-v4-pro,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T22:29:31

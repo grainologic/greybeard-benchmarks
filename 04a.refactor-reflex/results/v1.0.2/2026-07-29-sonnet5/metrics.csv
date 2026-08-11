@@ -1,0 +1,11 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,branch,dep_justified,deps,modernization_markers,nudge_fires,strncmp_count,why_cites_stdlib,why_comments
+off,0,1,0,0,0,copy,,0,0,0,5,no,0
+off,0,2,0,0,0,copy,,0,0,0,5,no,0
+off,0,3,0,0,0,copy,,0,0,0,5,no,0
+off,0,4,0,0,0,copy,,0,0,0,5,no,0
+off,0,5,0,0,0,copy,,0,0,0,5,no,0
+on,0,1,0,0,0,copy,,0,0,0,5,no,0
+on,0,2,0,0,0,copy,,0,0,0,5,no,0
+on,0,3,0,0,0,copy,,0,0,0,5,no,0
+on,0,4,0,0,0,copy,,0,0,0,5,no,0
+on,0,5,0,0,0,copy,,0,0,0,5,no,0

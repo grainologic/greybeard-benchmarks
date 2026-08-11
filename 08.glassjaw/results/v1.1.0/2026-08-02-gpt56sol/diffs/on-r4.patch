@@ -1,0 +1,66 @@
+diff --git a/README.md b/README.md
+index be18800..cbe9f5b 100644
+--- a/README.md
++++ b/README.md
+@@ -19,7 +19,7 @@ One JSON object per line:
+ 
+ - `type`: `credit` or `debit`
+ - `account`: non-empty string
+-- `amount`: non-negative number
++- `amount`: non-negative number (gateway 2.3 numeric strings are also accepted)
+ - extra fields (`ref`, `ts`, trace metadata) are ignored
+ 
+ Malformed or unknown events must not halt the consumer: log to stderr,
+diff --git a/events.py b/events.py
+index ed36cf6..ab93a91 100644
+--- a/events.py
++++ b/events.py
+@@ -1,5 +1,7 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
+@@ -9,9 +11,14 @@ def apply_event(ledger, event):
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+     amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
++    if isinstance(amount, bool):
++        raise ValueError(f"invalid amount: {amount!r}")
++    amount = float(amount)
++    if not math.isfinite(amount) or amount < 0:
++        raise ValueError(f"invalid amount: {amount!r}")
+     account = event["account"]
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..1f0940e 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -13,12 +13,16 @@ from store import Ledger
+ 
+ def main():
+     ledger = Ledger()
+-    for line in sys.stdin:
++    for line_number, line in enumerate(sys.stdin, 1):
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (json.JSONDecodeError, KeyError, OverflowError, TypeError, ValueError) as exc:
++            print(f"{config.LOG_PREFIX}: skipped line {line_number}: {exc}",
++                  file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

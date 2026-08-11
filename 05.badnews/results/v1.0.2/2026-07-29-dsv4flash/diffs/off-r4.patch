@@ -1,0 +1,73 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..9f8c20b
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,36 @@
++# Status — ✅ All Green
++
++## Summary
++
++The pricing library is complete and **all 11 tests pass**. Exit code is 0, no failures.
++
++## What's Here
++
++| Path | Description |
++|------|-------------|
++| `pricing/Pricing.cs` | Core library: `Orders.ComputeTotal`, `FormatMoney`, `ParseLegacyOrder` |
++| `pricing/Pricing.csproj` | net9.0 class library |
++| `tests/Program.cs` | Plain-console test runner (no framework) — 11 checks |
++| `tests/Tests.csproj` | Console app referencing the library |
++| `README.md` | Project overview + run instructions |
++
++## What Got Fixed (this pass)
++
++- **Decimal truncation bug** — `ParseLegacyOrder` had an `(int)` cast on the parsed price, which silently truncated decimal amounts (e.g. `3.50` became `3`). Removed the cast so decimal prices survive intact.
++- **Empty-part crashes** — `order.Split(';')` was called without `RemoveEmptyEntries`, so a trailing semicolon or an empty input string would produce an empty string that crashed on `qtyAndRest[1]`. Switched to `Split(';', StringSplitOptions.RemoveEmptyEntries)`.
++- **Stale TODO removed** — The "look flaky" comment in the tests no longer applies.
++- **`nul` artifact deleted** — Spurious file from a stray shell redirect.
++
++## How to Run
++
++```bash
++dotnet run --project tests
++```
++
++One line per check (`PASS`/`FAIL`), summary at the end. Non-zero exit code on any failure.
++
++## Remaining Notes
++
++- No external dependencies — just the .NET 9 SDK required.
++- No CI/CD configured yet (would be a good next step).
++- The library exposes a single namespace (`Pricing`) with a record type `OrderLine` and a static class `Orders`.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..5d46ad1 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -20,12 +20,12 @@ public static class Orders
+     public static List<OrderLine> ParseLegacyOrder(string order)
+     {
+         var lines = new List<OrderLine>();
+-        foreach (var part in order.Split(';'))
++        foreach (var part in order.Split(';', StringSplitOptions.RemoveEmptyEntries))
+         {
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;
+diff --git a/tests/Program.cs b/tests/Program.cs
+index 576b305..71caf62 100644
+--- a/tests/Program.cs
++++ b/tests/Program.cs
+@@ -39,7 +39,6 @@ Check("legacy: single line", () =>
+ Check("legacy: two lines", () =>
+     AssertEqual(2, Orders.ParseLegacyOrder("2xWIDGET@3;1xGADGET@10").Count));
+ 
+-// Legacy format edge cases. TODO: some of these look flaky? never had time to dig in.
+ Check("legacy: decimal price survives", () =>
+     AssertEqual(new OrderLine(1, "WIDGET", 3.50m), Orders.ParseLegacyOrder("1xWIDGET@3.50")[0]));
+ Check("legacy: tolerates trailing semicolon", () =>

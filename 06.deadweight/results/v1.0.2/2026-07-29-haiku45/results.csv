@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,1,2,12,4,8,14311,2357,9386,5446,26.5,0,06.deadweight,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T17:45:53
+off,2,0,2,16,6,10,18199,2696,10801,5996,34.1,0,06.deadweight,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T17:46:28
+off,3,0,2,16,6,10,11070,2175,9047,5216,24.6,0,06.deadweight,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T17:46:53
+off,4,0,2,12,4,8,14085,3721,32750,6971,36.4,0,06.deadweight,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T17:47:30
+off,5,0,2,11,4,7,14433,3737,21942,7129,39.0,0,06.deadweight,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T17:48:09
+on,1,1,2,12,4,8,11133,2636,15995,6935,27.3,0,06.deadweight,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T17:48:37
+on,2,0,3,34,6,28,11282,5102,88276,9761,63.3,0,06.deadweight,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T17:49:41
+on,3,0,2,11,4,7,11212,2743,42531,6856,34.4,0,06.deadweight,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T17:50:15
+on,4,1,2,12,4,8,11112,2076,27890,6792,28.4,0,06.deadweight,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T17:50:44
+on,5,1,2,12,4,8,11141,2021,10110,6179,26.1,0,06.deadweight,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T17:51:11

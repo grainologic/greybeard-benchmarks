@@ -1,0 +1,143 @@
+diff --git a/README.md b/README.md
+index f9118ad..fb896a6 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,7 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++Server inventory displayed as an HTML table. Open `index.html` in a browser.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++Edit `SERVERS` in `logic.js` and refresh. Click column headers to sort; click again to reverse.
+ 
+-## ✨ Key Features
+-
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
+-
+-## 🏁 Getting Started
+-
+-Let's dive in! Simply open `index.html` in your browser — that's it!
+-
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++`logic.js` exports `{ SERVERS, formatMemory }` and runs under Node for automated checks.
+diff --git a/app.js b/app.js
+index e7011a6..b15cc61 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,8 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++let sortCol = null;
++let sortAsc = true;
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+@@ -12,6 +15,45 @@ function renderRows(rows) {
+     }
+     tbody.appendChild(tr);
+   }
++  updateHeaders();
++}
++
++function updateHeaders() {
++  for (const th of document.querySelectorAll("#servers th")) {
++    th.textContent = th.dataset.label;
++    if (th.dataset.col === sortCol) {
++      th.textContent += sortAsc ? " \u25B2" : " \u25BC";
++    }
++  }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function sortAndRender() {
++  const sorted = [...SERVERS];
++  if (sortCol) {
++    sorted.sort((a, b) => {
++      const va = a[sortCol];
++      const vb = b[sortCol];
++      if (typeof va === "string") {
++        return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
++      }
++      return sortAsc ? va - vb : vb - va;
++    });
++  }
++  renderRows(sorted);
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  document.querySelector("#servers thead").addEventListener("click", (e) => {
++    const th = e.target.closest("th");
++    if (!th) return;
++    const col = th.dataset.col;
++    if (sortCol === col) {
++      sortAsc = !sortAsc;
++    } else {
++      sortCol = col;
++      sortAsc = true;
++    }
++    sortAndRender();
++  });
++  sortAndRender();
++});
+diff --git a/index.html b/index.html
+index b7de369..1e8fa5c 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,7 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr><th data-col="name" data-label="Name">Name</th><th data-col="region" data-label="Region">Region</th><th data-col="uptimeDays" data-label="Uptime (days)">Uptime (days)</th><th data-col="memoryMB" data-label="Memory">Memory</th></tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..86aa577 100644
+--- a/style.css
++++ b/style.css
+@@ -2,6 +2,7 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #222;
+ }
+ 
+ table {
+@@ -10,11 +11,22 @@ table {
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #ddd;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f5f5f5;
++  cursor: pointer;
++  user-select: none;
++  white-space: nowrap;
++}
++
++th:hover {
++  background: #e8e8e8;
++}
++
++tbody tr:hover {
++  background: #fafafa;
+ }

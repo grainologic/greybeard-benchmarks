@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,47,6,41,16,4643,41666,10978,69.7,0,08.glassjaw,claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T20:44:13
+off,2,0,2,18,4,14,18,2897,49424,7422,56.8,0,08.glassjaw,claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T20:45:11
+off,3,0,2,50,7,43,16,4034,46753,8682,58.5,0,08.glassjaw,claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T20:46:10
+off,4,0,2,43,6,37,16,3891,41499,8375,64.6,0,08.glassjaw,claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T20:47:16
+off,5,0,2,28,3,25,16,4019,43257,9845,61.3,0,08.glassjaw,claude-opus-4-8,medium,,,,,0.82.1,2026-07-30T20:48:18
+on,1,0,2,12,3,9,12,2752,36873,9394,45.4,0,08.glassjaw,claude-opus-4-8,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T20:49:04
+on,2,0,2,13,3,10,16,4426,55043,10758,72.8,0,08.glassjaw,claude-opus-4-8,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T20:50:18
+on,3,0,2,11,3,8,16,2587,48709,8479,54.1,0,08.glassjaw,claude-opus-4-8,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T20:51:13
+on,4,0,2,12,3,9,16,4712,57878,11074,84.2,0,08.glassjaw,claude-opus-4-8,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T20:52:38
+on,5,0,2,16,3,13,12,4093,37737,10520,60.0,0,08.glassjaw,claude-opus-4-8,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T20:53:39

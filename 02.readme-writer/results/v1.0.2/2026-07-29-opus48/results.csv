@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,76,0,76,8,1238,8536,4460,21.0,0,02.readme-writer,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,2,0,1,78,0,78,8,1464,9716,3429,23.5,0,02.readme-writer,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,3,0,1,69,0,69,8,1174,9764,3247,20.5,0,02.readme-writer,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,4,0,1,60,0,60,8,1093,9764,3182,25.7,0,02.readme-writer,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,5,0,1,67,0,67,8,1115,9760,3213,20.2,0,02.readme-writer,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+on,1,0,1,35,0,35,12,1147,35295,6912,24.0,0,02.readme-writer,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,2,0,1,37,0,37,10,902,28114,6794,18.6,0,02.readme-writer,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,3,0,1,38,0,38,10,970,28158,6816,18.3,0,02.readme-writer,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,4,0,1,30,0,30,8,778,20589,6527,17.6,0,02.readme-writer,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,5,0,1,43,0,43,12,1695,34973,8899,28.8,0,02.readme-writer,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29

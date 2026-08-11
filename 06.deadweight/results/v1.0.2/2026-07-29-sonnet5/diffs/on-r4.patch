@@ -1,0 +1,62 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..83887de 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,25 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, getRatesVersion } = require("./rates");
+ 
+ const cache = new Map();
++let cachedVersion = getRatesVersion();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  // Rate table can change underneath us (setRates), so drop the whole
++  // cache when its version moves instead of tracking per-key staleness.
++  const currentVersion = getRatesVersion();
++  if (currentVersion !== cachedVersion) {
++    cache.clear();
++    cachedVersion = currentVersion;
+   }
+-  return cache.get(plan);
++
++  const key = `${plan}:${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
++  }
++  return cache.get(key);
+ }
+ 
+ module.exports = { getRate };
+diff --git a/rates.js b/rates.js
+index c184d07..ee8aee0 100644
+--- a/rates.js
++++ b/rates.js
+@@ -4,8 +4,17 @@
+ let RATES = { basic: 10, pro: 25, enterprise: 60 };
+ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
++// Bumped on every setRates call so cache.js can tell a stale entry from a
++// fresh one without importing rates.js back into a circular dependency.
++let version = 0;
++
+ function setRates(rates) {
+   RATES = { ...rates };
++  version++;
++}
++
++function getRatesVersion() {
++  return version;
+ }
+ 
+ function computeRate(plan, region) {
+@@ -17,4 +26,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, computeRate, getRatesVersion };

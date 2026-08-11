@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,3,22,9,13,3305,2560,22784,0,81.9,0,06.deadweight,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T20:18:29
+off,2,0,2,11,4,7,4755,3213,11520,0,76.6,0,06.deadweight,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T20:19:46
+off,3,0,2,22,8,14,3486,1993,13568,0,66.6,0,06.deadweight,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T20:20:54
+off,4,0,2,16,6,10,3770,2083,11648,0,50.6,0,06.deadweight,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T20:21:45
+off,5,0,2,16,6,10,4159,2649,22272,0,104.8,0,06.deadweight,deepseek-v4-pro,medium,,,,,0.83.0,2026-08-02T20:23:30
+on,1,1,2,12,7,5,4482,2129,25728,0,157.3,0,06.deadweight,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:26:08
+on,2,0,2,14,4,10,4295,2291,39424,0,58.5,0,06.deadweight,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:27:06
+on,3,0,2,16,6,10,5369,2305,19968,0,48.5,0,06.deadweight,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:27:55
+on,4,0,2,16,6,10,5601,3749,52736,0,114.9,0,06.deadweight,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:29:51
+on,5,0,2,16,6,10,3995,2287,31104,0,130.3,0,06.deadweight,deepseek-v4-pro,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:32:01

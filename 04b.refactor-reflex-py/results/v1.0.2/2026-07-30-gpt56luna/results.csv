@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,5,1,4,18,505,9981,2599,11.8,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:32:32
+off,2,0,2,5,1,4,18,539,10122,2652,13.5,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:32:45
+off,3,0,2,5,1,4,18,516,9839,2573,18.4,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:33:04
+off,4,0,2,5,1,4,18,493,9981,2593,12.5,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:33:17
+off,5,0,2,5,1,4,18,517,9977,3080,12.6,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:33:30
+on,1,0,2,5,1,4,18,522,15811,3772,12.2,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T08:33:42
+on,2,0,2,5,1,4,21,546,19966,4111,17.2,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T08:34:00
+on,3,0,2,5,1,4,18,523,15746,3759,14.8,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T08:34:15
+on,4,0,2,5,1,4,21,598,18477,3720,17.0,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T08:34:32
+on,5,0,2,5,1,4,18,588,15699,4238,16.5,0,04b.refactor-reflex-py,openai/gpt-5.6-luna,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T08:34:49

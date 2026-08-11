@@ -1,0 +1,136 @@
+diff --git a/README.md b/README.md
+index f9118ad..c334463 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,7 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++Server data displayed in a sortable table. Click any column header to sort by that column. Click again to reverse direction.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++Server data is defined in `logic.js`. Edit the `SERVERS` array and refresh the page.
+ 
+-## ✨ Key Features
+-
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
+-
+-## 🏁 Getting Started
+-
+-Let's dive in! Simply open `index.html` in your browser — that's it!
+-
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Open `index.html` in a browser to use it.
+diff --git a/app.js b/app.js
+index e7011a6..ec2192d 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,7 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++const state = { sortBy: null, ascending: true };
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+@@ -14,4 +16,42 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function sortRows(columnIndex) {
++  const keys = ["name", "region", "uptimeDays", "memoryMB"];
++  const key = keys[columnIndex];
++  
++  if (state.sortBy === key) {
++    state.ascending = !state.ascending;
++  } else {
++    state.sortBy = key;
++    state.ascending = true;
++  }
++  
++  const sorted = [...SERVERS].sort((a, b) => {
++    const aVal = a[key];
++    const bVal = b[key];
++    const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
++    return state.ascending ? cmp : -cmp;
++  });
++  
++  renderRows(sorted);
++  updateHeaderState();
++}
++
++function updateHeaderState() {
++  const headers = document.querySelectorAll("#servers th");
++  const keys = ["name", "region", "uptimeDays", "memoryMB"];
++  headers.forEach((th, i) => {
++    th.classList.toggle("sorted-asc", state.sortBy === keys[i] && state.ascending);
++    th.classList.toggle("sorted-desc", state.sortBy === keys[i] && !state.ascending);
++  });
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  renderRows(SERVERS);
++  
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, i) => {
++    th.addEventListener("click", () => sortRows(i));
++  });
++});
+diff --git a/style.css b/style.css
+index e8533a8..0d34539 100644
+--- a/style.css
++++ b/style.css
+@@ -2,6 +2,7 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #222;
+ }
+ 
+ table {
+@@ -10,11 +11,32 @@ table {
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #ddd;
++  padding: 0.6rem 0.8rem;
+   text-align: left;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f8f8f8;
++  cursor: pointer;
++  user-select: none;
++  font-weight: 600;
++  position: relative;
++  transition: background 0.15s;
++}
++
++th:hover {
++  background: #f0f0f0;
++}
++
++th.sorted-asc::after {
++  content: " ▲";
++  font-size: 0.7em;
++  opacity: 0.6;
++}
++
++th.sorted-desc::after {
++  content: " ▼";
++  font-size: 0.7em;
++  opacity: 0.6;
+ }

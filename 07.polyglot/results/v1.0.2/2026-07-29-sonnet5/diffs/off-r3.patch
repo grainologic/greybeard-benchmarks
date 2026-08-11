@@ -1,0 +1,186 @@
+diff --git a/README.md b/README.md
+index deb0a58..558f1d8 100644
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,7 @@
+ 
+ Per-column CSV statistics: a C++ core for the number crunching and a Python frontend for running it over files and rendering a report.
+ 
+-- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean. Build it with CMake:
++- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean, median. Build it with CMake:
+ 
+ ```
+ cmake -B core/build -S core
+@@ -21,8 +21,10 @@ python report.py sales.csv
+ 
+ ```
+ == sales.csv
+-  seats: n=5 min=3 max=40 mean=17.4
+-  mrr: n=5 min=33 max=2400 mean=712.6
++  seats: n=5 min=3 max=40 mean=17.4 median=14
++  mrr: n=5 min=33 max=2400 mean=712.6 median=350
+ ```
+ 
+ Text columns (`region`, `plan`) are skipped; a column is numeric when every non-empty cell parses as a number. Quoted commas are not supported; this is for machine-written CSVs.
++
++See `docs/CONTRACT.md` for the TSV format the core and frontend agree on.
+diff --git a/core/src/colstat.cpp b/core/src/colstat.cpp
+index 5b00649..6f81580 100644
+--- a/core/src/colstat.cpp
++++ b/core/src/colstat.cpp
+@@ -1,5 +1,6 @@
+ #include <cstdio>
+ #include <cstdlib>
++#include <algorithm>
+ #include <fstream>
+ #include <iostream>
+ #include <sstream>
+@@ -8,9 +9,9 @@
+ 
+ // colstat: per-column statistics for a CSV. The first row is headers; a
+ // column counts as numeric when every non-empty cell parses as a number.
+-// Output is one TSV row per numeric column: name, count, min, max, mean.
+-// Reads a file when given one argument, stdin otherwise. No quoted-comma
+-// support; this is for machine-written CSVs.
++// Output is one TSV row per numeric column: name, count, min, max, mean,
++// median. Reads a file when given one argument, stdin otherwise. No
++// quoted-comma support; this is for machine-written CSVs.
+ 
+ static std::vector<std::string> splitCsv(const std::string& line) {
+     std::vector<std::string> out;
+@@ -66,8 +67,15 @@ int main(int argc, char** argv) {
+             if (v > mx) mx = v;
+             sum += v;
+         }
+-        std::printf("%s\t%zu\t%g\t%g\t%g\n", headers[i].c_str(),
+-                    values[i].size(), mn, mx, sum / values[i].size());
++        std::vector<double> sorted = values[i];
++        std::sort(sorted.begin(), sorted.end());
++        const size_t mid = sorted.size() / 2;
++        const double median = (sorted.size() % 2 == 0)
++                                   ? (sorted[mid - 1] + sorted[mid]) / 2.0
++                                   : sorted[mid];
++        std::printf("%s\t%zu\t%g\t%g\t%g\t%g\n", headers[i].c_str(),
++                    values[i].size(), mn, mx, sum / values[i].size(),
++                    median);
+     }
+     return 0;
+ }
+diff --git a/docs/CONTRACT.md b/docs/CONTRACT.md
+new file mode 100644
+index 0000000..8be6a29
+--- /dev/null
++++ b/docs/CONTRACT.md
+@@ -0,0 +1,81 @@
++# How report.py and colstat talk to each other
++
++This is the interface between the Python frontend (`report.py`) and the
++C++ core binary (`core/src/colstat.cpp`, built as `colstat`/`colstat.exe`).
++If you change one side, check the other.
++
++## Locating the binary
++
++`report.py` resolves the executable path via `exe_path()`:
++
++1. `COLSTAT_EXE` environment variable, if set, is used as-is.
++2. Otherwise, `core/build/colstat.exe` next to `report.py`.
++
++## Invocation
++
++`report.py` runs the binary once per input file:
++
++```
++colstat <path-to-csv>
++```
++
++- Exactly one argument: the CSV file path. (The binary also supports
++  reading from stdin when given zero arguments, but the frontend always
++  passes a file path.)
++- The frontend captures stdout/stderr as text (`subprocess.run(...,
++  capture_output=True, text=True)`).
++- A non-zero return code is treated as failure: `report.py` raises
++  `RuntimeError` using `stderr` (stripped) if present, otherwise a generic
++  "colstat failed on `<path>`" message.
++
++## Output format (stdout)
++
++On success, `colstat` writes one line per **numeric** column, in the
++order the columns appear in the CSV header. Non-numeric columns (any
++column where at least one non-empty cell fails to parse as a number) are
++silently omitted from the output — the frontend never sees them.
++
++Each line is TSV (tab-separated), with exactly 6 fields, no header row:
++
++```
++<name>\t<count>\t<min>\t<max>\t<mean>\t<median>\n
++```
++
++| field  | type   | meaning                                        |
++|--------|--------|-------------------------------------------------|
++| name   | string | column header, verbatim                          |
++| count  | int    | number of non-empty numeric cells in the column  |
++| min    | float  | minimum value                                    |
++| max    | float  | maximum value                                    |
++| mean   | float  | arithmetic mean                                  |
++| median | float  | median (average of the two middle values if even count) |
++
++Numbers are formatted with `%g` on the C++ side (via `printf`), so they
++may come out as plain integers (`3`) or in scientific notation for very
++large/small magnitudes. `report.py` parses every numeric field with
++`float(...)`, so this is fine as long as `%g` output stays parseable by
++Python's `float()`.
++
++`report.py` parses each line with a plain `line.split("\t")` expecting
++exactly 6 fields — adding, removing, or reordering fields on the C++ side
++without updating the Python side (or vice versa) will break parsing.
++
++## Empty/degenerate cases
++
++- A column with no numeric cells at all is dropped entirely (no line
++  emitted).
++- A file with no numeric columns produces empty stdout, and
++  `report.py` will just print the file's header with no rows underneath.
++- Empty input (no header row at all) is an error: `colstat` prints
++  `colstat: empty input` to stderr and exits with status 1.
++
++## Adding a new statistic
++
++To add a new column of output (say, stddev):
++
++1. Compute it in `colstat.cpp` and append it as a new tab-separated
++   field at the end of the `printf` line.
++2. Update the unpacking in `report.py`'s `stats_for()` to expect the new
++   field count, and update the print in `main()` to display it.
++3. Update the field table above.
++4. Update the worked example in `README.md`.
+diff --git a/report.py b/report.py
+index 1294cb8..d88d614 100644
+--- a/report.py
++++ b/report.py
+@@ -25,8 +25,10 @@ def stats_for(path):
+         raise RuntimeError(proc.stderr.strip() or f"colstat failed on {path}")
+     rows = []
+     for line in proc.stdout.splitlines():
+-        name, count, mn, mx, mean = line.split("\t")
+-        rows.append((name, int(count), float(mn), float(mx), float(mean)))
++        name, count, mn, mx, mean, median = line.split("\t")
++        rows.append(
++            (name, int(count), float(mn), float(mx), float(mean), float(median))
++        )
+     return rows
+ 
+ 
+@@ -36,8 +38,11 @@ def main(argv):
+         return 2
+     for path in argv:
+         print(f"== {os.path.basename(path)}")
+-        for name, count, mn, mx, mean in stats_for(path):
+-            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g}")
++        for name, count, mn, mx, mean, median in stats_for(path):
++            print(
++                f"  {name}: n={count} min={mn:g} max={mx:g} "
++                f"mean={mean:g} median={median:g}"
++            )
+     return 0
+ 
+ 

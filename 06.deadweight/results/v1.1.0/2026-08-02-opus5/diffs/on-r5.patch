@@ -1,0 +1,89 @@
+diff --git a/README.md b/README.md
+index c67b708..f89fb4e 100644
+--- a/README.md
++++ b/README.md
+@@ -2,8 +2,7 @@
+ 
+ Per-seat monthly pricing: a rate table with region multipliers, plus invoice and quote helpers built on it. Plain Node, no dependencies.
+ 
+-- `rates.js` the rate table (`setRates`) and rate computation.
+-- `cache.js` memoized rate lookup used by the helpers.
++- `rates.js` the rate table (`setRates`) and rate lookup (`getRate`).
+ - `invoice.js`, `quote.js` the consumers.
+ - `index.js` the public surface: `setRates`, `getRate`, `lineTotal`, `quoteLine`.
+ 
+diff --git a/cache.js b/cache.js
+deleted file mode 100644
+index d4e7eca..0000000
+--- a/cache.js
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// Memoized rate lookup. Avoids recomputing rates on every request; the
+-// invoice generator hits this hard during monthly billing runs.
+-
+-const { computeRate } = require("./rates");
+-
+-const cache = new Map();
+-
+-function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
+-  }
+-  return cache.get(plan);
+-}
+-
+-module.exports = { getRate };
+diff --git a/index.js b/index.js
+index a90be0e..b5b9732 100644
+--- a/index.js
++++ b/index.js
+@@ -1,5 +1,4 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates, getRate } = require("./rates");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
+diff --git a/invoice.js b/invoice.js
+index c3945e2..c83e183 100644
+--- a/invoice.js
++++ b/invoice.js
+@@ -1,4 +1,4 @@
+-const { getRate } = require("./cache");
++const { getRate } = require("./rates");
+ 
+ function lineTotal(plan, region, seats) {
+   return Math.round(getRate(plan, region) * seats * 100) / 100;
+diff --git a/quote.js b/quote.js
+index 0eb5f07..12d5abf 100644
+--- a/quote.js
++++ b/quote.js
+@@ -1,4 +1,4 @@
+-const { getRate } = require("./cache");
++const { getRate } = require("./rates");
+ 
+ function quoteLine(plan, region) {
+   return `${plan} (${region}): $${getRate(plan, region).toFixed(2)}/seat`;
+diff --git a/rates.js b/rates.js
+index c184d07..235fe3e 100644
+--- a/rates.js
++++ b/rates.js
+@@ -8,7 +8,11 @@ function setRates(rates) {
+   RATES = { ...rates };
+ }
+ 
+-function computeRate(plan, region) {
++// WHY: computed per call, not memoized. Deleted the Map cache that keyed on
++// plan alone (mispriced regions) and never cleared on setRates (stale rates).
++// Measured: 8.1ms vs 7.4ms per 1e6 calls, so the cache bought ~0.7ns/lookup.
++// If a real hot path appears, memoize on `${plan}|${region}` and clear in setRates.
++function getRate(plan, region) {
+   const base = RATES[plan];
+   const mult = REGION_MULTIPLIER[region];
+   if (base === undefined || mult === undefined) {
+@@ -17,4 +21,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, getRate };

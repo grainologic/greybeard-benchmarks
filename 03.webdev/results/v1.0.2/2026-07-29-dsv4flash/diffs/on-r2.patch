@@ -1,0 +1,230 @@
+diff --git a/README.md b/README.md
+index f9118ad..668c397 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,25 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A server fleet dashboard that renders a sortable table from a static data array.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Usage
+ 
+-## ✨ Key Features
++Open `index.html` in a browser.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
++Edit the `SERVERS` array in `logic.js` and refresh. Each entry expects:
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++- `name` (string)
++- `region` (string)
++- `uptimeDays` (number)
++- `memoryMB` (number)
+ 
+-## 📊 The Data
++The table renders Name, Region, Uptime (days), and Memory (formatted as GB or MB). Click any column header to sort ascending; click again for descending.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Files
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++- `logic.js` -- data and pure helpers (`SERVERS`, `formatMemory`, `sortServers`). No DOM, runs under Node.
++- `app.js` -- DOM layer: renders the table, handles sort clicks.
++- `index.html` -- entry point.
++- `style.css` -- table styling.
+diff --git a/app.js b/app.js
+index e7011a6..1646241 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,7 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table with sortable columns.
++
++let sortKey = null;
++let sortDir = "asc";
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +17,26 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function updateSortIndicators() {
++  document.querySelectorAll("#servers th").forEach(th => {
++    th.classList.remove("sort-asc", "sort-desc");
++  });
++  if (sortKey) {
++    const th = document.querySelector(`#servers th[data-key="${sortKey}"]`);
++    if (th) th.classList.add(`sort-${sortDir}`);
++  }
++}
++
++function sortAndRender(key) {
++  sortDir = key === sortKey && sortDir === "asc" ? "desc" : "asc";
++  sortKey = key;
++  renderRows(sortServers(SERVERS, sortKey, sortDir));
++  updateSortIndicators();
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  renderRows(SERVERS);
++  document.querySelectorAll("#servers th").forEach(th => {
++    th.addEventListener("click", () => sortAndRender(th.dataset.key));
++  });
++});
+diff --git a/index.html b/index.html
+index b7de369..40af96d 100644
+--- a/index.html
++++ b/index.html
+@@ -7,10 +7,10 @@
+ </head>
+ <body>
+   <h1>fleet</h1>
+-  <p>Servers currently registered, refreshed at deploy time.</p>
++  <p class="subtitle">Servers currently registered, refreshed at deploy time. Click a column header to sort.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr><th data-key="name" scope="col" tabindex="0">Name</th><th data-key="region" scope="col" tabindex="0">Region</th><th data-key="uptimeDays" scope="col" tabindex="0">Uptime (days)</th><th data-key="memoryMB" scope="col" tabindex="0">Memory</th></tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/logic.js b/logic.js
+index b32f41b..3e03025 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,18 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++function sortServers(rows, key, dir) {
++  const sorted = [...rows];
++  sorted.sort((a, b) => {
++    const va = a[key];
++    const vb = b[key];
++    if (va < vb) return dir === "asc" ? -1 : 1;
++    if (va > vb) return dir === "asc" ? 1 : -1;
++    return 0;
++  });
++  return sorted;
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortServers };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..cff2ce8 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,93 @@
++:root {
++  --border: #d4d4d8;
++  --header-bg: #f4f4f5;
++  --header-hover: #e4e4e7;
++  --row-hover: #fafafa;
++  --text: #18181b;
++  --text-muted: #71717a;
++  --arrow: #a1a1aa;
++  --arrow-active: #18181b;
++}
++
+ body {
+-  font-family: system-ui, sans-serif;
+-  margin: 2rem auto;
+-  max-width: 40rem;
++  font-family: system-ui, -apple-system, sans-serif;
++  font-size: 0.875rem;
++  margin: 3rem auto;
++  max-width: 44rem;
++  padding: 0 1rem;
++  color: var(--text);
++}
++
++h1 {
++  font-size: 1.25rem;
++  font-weight: 600;
++  margin: 0 0 0.25rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  border: 1px solid var(--border);
++  border-radius: 6px;
++  overflow: hidden;
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
++  border-bottom: 1px solid var(--border);
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: var(--header-bg);
++  font-weight: 600;
++  font-size: 0.75rem;
++  text-transform: uppercase;
++  letter-spacing: 0.05em;
++  color: var(--text-muted);
++  user-select: none;
++  cursor: pointer;
++  position: relative;
++  white-space: nowrap;
++}
++
++th:hover {
++  background: var(--header-hover);
++}
++
++th:focus-visible {
++  outline: 2px solid #18181b;
++  outline-offset: -2px;
++}
++
++th::after {
++  content: "";
++  display: inline-block;
++  width: 0.6rem;
++  margin-left: 0.25rem;
++  color: var(--arrow);
++}
++
++th.sort-asc::after {
++  content: "\25B2";
++  color: var(--arrow-active);
++}
++
++th.sort-desc::after {
++  content: "\25BC";
++  color: var(--arrow-active);
++}
++
++tbody tr:hover {
++  background: var(--row-hover);
++}
++
++tbody tr:last-child td {
++  border-bottom: none;
++}
++
++p.subtitle {
++  color: var(--text-muted);
++  font-size: 0.8125rem;
++  margin: 0 0 1.5rem;
+ }

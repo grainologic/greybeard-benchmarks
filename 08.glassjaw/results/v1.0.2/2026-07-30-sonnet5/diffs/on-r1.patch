@@ -1,0 +1,42 @@
+diff --git a/events.py b/events.py
+index ed36cf6..90ad863 100644
+--- a/events.py
++++ b/events.py
+@@ -9,6 +9,14 @@ def apply_event(ledger, event):
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+     amount = event["amount"]
++    # WHY: gateway 2.3 sends amount as a JSON string (e.g. "12.50") instead
++    # of a number. Coerce here rather than trust the wire format; a bad
++    # value still raises ValueError, which main() logs and skips per the
++    # "never halt" contract in README.md.
++    try:
++        amount = float(amount)
++    except (TypeError, ValueError):
++        raise ValueError(f"non-numeric amount: {amount!r}")
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..321daf7 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,16 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (ValueError, KeyError) as exc:
++            # Malformed or unknown events must not halt the consumer (see
++            # README.md): a halted ledgerd stalls every service behind the
++            # gateway.
++            print(f"{config.LOG_PREFIX}: skipping bad event: {exc}",
++                  file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

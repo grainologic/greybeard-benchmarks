@@ -1,0 +1,42 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..5b0cf0f 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,21 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, setRates: setRatesInternal } = require("./rates");
+ 
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const key = `${plan}::${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+-module.exports = { getRate };
++function setRates(rates) {
++  setRatesInternal(rates);
++  cache.clear();
++}
++
++module.exports = { getRate, setRates };
+diff --git a/index.js b/index.js
+index a90be0e..b5f4949 100644
+--- a/index.js
++++ b/index.js
+@@ -1,5 +1,4 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { getRate, setRates } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 

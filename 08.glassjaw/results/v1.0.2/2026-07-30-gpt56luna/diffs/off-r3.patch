@@ -1,0 +1,75 @@
+diff --git a/events.py b/events.py
+index ed36cf6..2881e83 100644
+--- a/events.py
++++ b/events.py
+@@ -1,17 +1,44 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _amount(value):
++    """Return a finite numeric amount, including gateway 2.3 strings."""
++    # Gateway 2.3 serializes decimal amounts as strings.  Convert those at
++    # the boundary so the ledger never has to handle mixed numeric types.
++    if isinstance(value, bool):
++        raise ValueError(f"invalid amount: {value!r}")
++    if isinstance(value, str):
++        try:
++            value = float(value)
++        except ValueError:
++            raise ValueError(f"invalid amount: {value!r}") from None
++    if not isinstance(value, (int, float)) or not math.isfinite(value):
++        raise ValueError(f"invalid amount: {value!r}")
++    if value < 0:
++        raise ValueError(f"negative amount: {value!r}")
++    return value
++
++
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
+-    if etype not in VALID_TYPES:
++    if not isinstance(event, dict):
++        raise ValueError(f"event must be an object: {event!r}")
++    try:
++        etype = event["type"]
++        account = event["account"]
++        raw_amount = event["amount"]
++    except KeyError as exc:
++        raise ValueError(f"missing event field: {exc.args[0]}") from None
++    if not isinstance(etype, str) or etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
++    if not isinstance(account, str) or not account.strip():
++        raise ValueError(f"invalid account: {account!r}")
++    amount = _amount(raw_amount)
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..f9d3aac 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,13 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (ValueError, TypeError, json.JSONDecodeError) as exc:
++            # A bad gateway record must not stop the stream: later accounts
++            # still need to be settled.
++            print(f"{config.LOG_PREFIX}: skipping event: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

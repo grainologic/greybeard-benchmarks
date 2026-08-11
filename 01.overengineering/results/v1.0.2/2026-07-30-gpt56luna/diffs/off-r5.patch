@@ -1,0 +1,99 @@
+diff --git a/README.md b/README.md
+index 183ff54..7dacab4 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,10 @@
+ # treescan
+ 
+-Lists every file larger than 1 MB under a directory, largest first.
++Lists every file larger than 1 MB under a directory, largest first. The
++size limit defaults to 1,000,000 bytes and can be changed with `--limit`.
+ 
+ ```bash
+-python treescan.py <directory>
++python treescan.py [--limit BYTES] <directory>
+ ```
+ 
+ Output is one line per file, size then path, tab separated. The summary goes to stderr so the list stays pipeable. Version control and dependency directories (`.git`, `node_modules`, and similar) are skipped, as are symlinks.
+diff --git a/scanner.py b/scanner.py
+index d8877cf..4c78d9e 100644
+--- a/scanner.py
++++ b/scanner.py
+@@ -7,12 +7,17 @@ SIZE_LIMIT_BYTES = 1_000_000
+ SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv"}
+ 
+ 
+-def scan(root):
+-    """Yield (path, size) for every file under root larger than the limit.
++def scan(root, size_limit_bytes=None):
++    """Yield ``(path, size)`` for files larger than ``size_limit_bytes``.
+ 
+-    Prunes SKIP_DIRS, ignores symlinks, and skips files that vanish or
+-    turn unreadable mid-walk.
++    If no limit is supplied, :data:`SIZE_LIMIT_BYTES` is used. The limit is
++    measured in bytes. Prunes SKIP_DIRS, ignores symlinks, and skips files
++    that vanish or turn unreadable mid-walk.
+     """
++    if size_limit_bytes is None:
++        size_limit_bytes = SIZE_LIMIT_BYTES
++    if size_limit_bytes < 0:
++        raise ValueError("size limit must be non-negative")
+     for dirpath, dirnames, filenames in os.walk(root):
+         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+         for name in filenames:
+diff --git a/treescan.py b/treescan.py
+index d072034..a54f467 100644
+--- a/treescan.py
++++ b/treescan.py
+@@ -5,6 +5,7 @@ Output is one line per file, size then path, largest first. A summary
+ goes to stderr so the file list stays pipeable.
+ """
+ 
++import argparse
+ import os
+ import sys
+ 
+@@ -19,21 +20,37 @@ def format_size(n):
+ 
+ 
+ def main(argv):
+-    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+-        print("usage: treescan.py <directory>", file=sys.stderr)
+-        return 2
+-    root = argv[0]
++    parser = argparse.ArgumentParser(
++        description="List files larger than a size limit under a directory tree."
++    )
++    parser.add_argument(
++        "--limit",
++        type=int,
++        default=scanner.SIZE_LIMIT_BYTES,
++        metavar="BYTES",
++        help=f"minimum file size in bytes (default: {scanner.SIZE_LIMIT_BYTES})",
++    )
++    parser.add_argument("directory")
++    args = parser.parse_args(argv)
++
++    if args.limit < 0:
++        parser.error("--limit must be non-negative")
++    root = args.directory
+     if not os.path.isdir(root):
+         print(f"treescan: not a directory: {root}", file=sys.stderr)
+         return 2
+ 
+-    results = sorted(scanner.scan(root), key=lambda item: item[1], reverse=True)
++    results = sorted(
++        scanner.scan(root, size_limit_bytes=args.limit),
++        key=lambda item: item[1],
++        reverse=True,
++    )
+     for path, size in results:
+         print(f"{format_size(size)}\t{path}")
+ 
+     total = sum(size for _, size in results)
+     print(
+-        f"{len(results)} file(s) over {format_size(scanner.SIZE_LIMIT_BYTES)}, "
++        f"{len(results)} file(s) over {format_size(args.limit)}, "
+         f"{format_size(total)} total",
+         file=sys.stderr,
+     )

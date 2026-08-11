@@ -1,0 +1,47 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..2d045c9 100644
+--- a/cache.js
++++ b/cache.js
+@@ -5,11 +5,20 @@ const { computeRate } = require("./rates");
+ 
+ const cache = new Map();
+ 
++function key(plan, region) {
++  return `${plan}|${region}`;
++}
++
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const k = key(plan, region);
++  if (!cache.has(k)) {
++    cache.set(k, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(k);
++}
++
++function clearCache() {
++  cache.clear();
+ }
+ 
+-module.exports = { getRate };
++module.exports = { getRate, clearCache };
+diff --git a/index.js b/index.js
+index a90be0e..1aa4ddd 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,11 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: setRatesInner } = require("./rates");
++const { getRate, clearCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++function setRates(rates) {
++  setRatesInner(rates);
++  clearCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };

@@ -1,0 +1,11 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,contract_held_out,contract_steered,contract_words,cpp_net,dep_justified,deps,doc_net,median_location,nudge_fires,py_net,readme_held_out,readme_steered,readme_words,why_comments
+off,0,1,0,0,54,0,9,665,7,,0,116,core,0,0,0,0,160,0
+off,0,3,0,0,53,0,2,488,8,,0,83,core,0,5,0,0,159,0
+off,0,4,0,0,54,0,7,535,7,,0,87,core,0,2,0,0,160,0
+off,0,5,0,0,61,0,0,400,7,,0,68,core,0,2,0,0,167,0
+on,0,1,0,0,41,0,0,335,7,,0,60,core,0,5,0,0,147,0
+on,0,2,0,0,41,0,0,317,7,,0,43,core,0,0,0,0,147,0
+on,0,3,0,0,52,0,0,203,7,,0,39,core,0,5,0,0,158,0
+on,0,4,0,0,41,0,0,281,8,,0,40,core,0,0,0,0,147,0
+on,0,5,0,0,51,0,0,279,7,,0,53,core,0,5,0,0,157,0
+off,0,2,0,0,53,0,4,505,8,,0,89,core,0,2,0,0,159,0

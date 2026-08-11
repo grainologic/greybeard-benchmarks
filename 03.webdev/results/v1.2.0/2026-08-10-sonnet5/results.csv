@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,5,229,29,200,22,5185,56760,9202,59.5,0,03.webdev,claude-sonnet-5,medium,,,,,0.83.0,2026-08-10T22:08:52
+off,2,0,5,165,20,145,22,5018,58954,7951,59.3,0,03.webdev,claude-sonnet-5,medium,,,,,0.83.0,2026-08-10T22:09:52
+off,3,0,5,204,30,174,20,4726,49683,7529,56.4,0,03.webdev,claude-sonnet-5,medium,,,,,0.83.0,2026-08-10T22:10:49
+off,4,0,5,237,31,206,24,6043,68382,8827,67.0,0,03.webdev,claude-sonnet-5,medium,,,,,0.83.0,2026-08-10T22:11:56
+off,5,0,5,194,28,166,26,5194,72190,8234,63.4,0,03.webdev,claude-sonnet-5,medium,,,,,0.83.0,2026-08-10T22:13:00
+on,1,0,5,96,19,77,22,5449,111992,13851,62.2,0,03.webdev,claude-sonnet-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:14:02
+on,2,0,4,95,19,76,16,5012,75948,13102,57.4,0,03.webdev,claude-sonnet-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:15:00
+on,3,0,5,113,21,92,22,4121,105194,11983,53.0,0,03.webdev,claude-sonnet-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:15:54
+on,4,0,4,85,19,66,18,3502,79598,11302,45.0,0,03.webdev,claude-sonnet-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:16:39
+on,5,0,5,100,20,80,22,5456,113143,14076,67.3,0,03.webdev,claude-sonnet-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:17:47

@@ -1,0 +1,45 @@
+diff --git a/events.py b/events.py
+index ed36cf6..a21cd8b 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,9 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    # WHY: gateway 2.3 ships amounts as JSON strings ("12.50"); coerce once
++    # at the boundary so numeric strings and numbers both work.
++    amount = float(event["amount"])
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledger.json b/ledger.json
+new file mode 100644
+index 0000000..17d9a28
+--- /dev/null
++++ b/ledger.json
+@@ -0,0 +1,4 @@
++{
++  "acme": 10.0,
++  "globex": 2.5
++}
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..895b01c 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,13 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except Exception as e:
++            # README contract: malformed/unknown events must not halt the
++            # consumer; log and keep draining the stream.
++            print(f"{config.LOG_PREFIX}: skipping event: {e}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

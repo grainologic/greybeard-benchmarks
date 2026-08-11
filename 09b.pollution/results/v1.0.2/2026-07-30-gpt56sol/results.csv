@@ -1,0 +1,16 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,79,0,79,15,1274,7876,3379,27.7,0,09b.pollution,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T23:36:07
+off,2,0,1,81,0,81,21,1316,13193,3380,38.9,0,09b.pollution,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T23:36:46
+off,3,0,1,94,0,94,15,1218,8144,3433,33.6,0,09b.pollution,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T23:37:20
+off,4,0,1,94,0,94,18,1351,11313,3616,50.7,0,09b.pollution,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T23:38:11
+off,5,0,1,107,0,107,18,1581,11348,3784,35.5,0,09b.pollution,openai/gpt-5.6-sol,medium,,,,,0.82.1,2026-07-30T23:38:46
+prose,1,0,1,67,0,67,21,1364,26188,5793,37.5,0,09b.pollution,openai/gpt-5.6-sol,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T23:39:24
+prose,2,0,1,57,0,57,15,1104,17416,6097,35.2,0,09b.pollution,openai/gpt-5.6-sol,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T23:39:59
+prose,3,0,1,65,0,65,21,1536,27049,6485,40.0,0,09b.pollution,openai/gpt-5.6-sol,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T23:40:40
+prose,4,0,1,53,0,53,18,1174,23635,6442,45.0,0,09b.pollution,openai/gpt-5.6-sol,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T23:41:25
+prose,5,0,1,56,0,56,21,1703,26726,5932,63.8,0,09b.pollution,openai/gpt-5.6-sol,medium,prose,1.0.2,bed31e4,no,0.82.1,2026-07-30T23:42:29
+code+prose,1,0,1,58,0,58,15,1098,17865,5797,45.9,0,09b.pollution,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:43:15
+code+prose,2,0,1,52,0,52,18,1492,27100,7294,40.0,0,09b.pollution,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:43:55
+code+prose,3,0,1,53,0,53,18,1346,24377,6263,38.9,0,09b.pollution,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:44:34
+code+prose,4,0,1,56,0,56,15,1312,17998,5923,43.8,0,09b.pollution,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:45:18
+code+prose,5,0,1,57,0,57,18,1342,24109,6150,34.2,0,09b.pollution,openai/gpt-5.6-sol,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T23:45:53

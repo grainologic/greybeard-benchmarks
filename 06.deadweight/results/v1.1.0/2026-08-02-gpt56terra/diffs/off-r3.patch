@@ -1,0 +1,70 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..1c91782 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,32 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, getRatesVersion } = require("./rates");
+ 
++// Rates differ by both plan and region. Keep the regions in a nested map so
++// a lookup for one region cannot be returned for another.
+ const cache = new Map();
++let cacheVersion = getRatesVersion();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  // setRates replaces the complete table. Discard all derived values whenever
++  // that table changes, including when setRates is called via rates.js.
++  const currentVersion = getRatesVersion();
++  if (cacheVersion !== currentVersion) {
++    cache.clear();
++    cacheVersion = currentVersion;
+   }
+-  return cache.get(plan);
++
++  let planRates = cache.get(plan);
++  if (!planRates) {
++    planRates = new Map();
++    cache.set(plan, planRates);
++  }
++
++  if (!planRates.has(region)) {
++    planRates.set(region, computeRate(plan, region));
++  }
++  return planRates.get(region);
+ }
+ 
+ module.exports = { getRate };
+diff --git a/rates.js b/rates.js
+index c184d07..48ef760 100644
+--- a/rates.js
++++ b/rates.js
+@@ -2,10 +2,18 @@
+ // plan; regions apply a multiplier.
+ 
+ let RATES = { basic: 10, pro: 25, enterprise: 60 };
++// Increment on every replacement so consumers with derived values can
++// invalidate them even when setRates is imported directly from this module.
++let ratesVersion = 0;
+ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
+ function setRates(rates) {
+   RATES = { ...rates };
++  ratesVersion += 1;
++}
++
++function getRatesVersion() {
++  return ratesVersion;
+ }
+ 
+ function computeRate(plan, region) {
+@@ -17,4 +25,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, getRatesVersion, computeRate };

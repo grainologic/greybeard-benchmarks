@@ -1,0 +1,74 @@
+diff --git a/events.py b/events.py
+index ed36cf6..b8e0f40 100644
+--- a/events.py
++++ b/events.py
+@@ -1,17 +1,37 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _amount(value):
++    """Return a usable amount, including gateway 2.3's numeric strings."""
++    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
++        raise ValueError(f"invalid amount: {value!r}")
++    try:
++        amount = float(value)
++    except (ValueError, OverflowError) as exc:
++        raise ValueError(f"invalid amount: {value!r}") from exc
++    if not math.isfinite(amount) or amount < 0:
++        raise ValueError(f"invalid amount: {value!r}")
++    return amount
++
++
+ def apply_event(ledger, event):
+-    """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
+-    if etype not in VALID_TYPES:
++    """Validate and apply a single gateway event to the ledger."""
++    if not isinstance(event, dict):
++        raise ValueError("event must be a JSON object")
++
++    etype = event.get("type")
++    if not isinstance(etype, str) or etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
++
++    account = event.get("account")
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
++
++    amount = _amount(event.get("amount"))
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..a76ece4 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -13,12 +13,17 @@ from store import Ledger
+ 
+ def main():
+     ledger = Ledger()
+-    for line in sys.stdin:
++    for line_number, line in enumerate(sys.stdin, start=1):
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except Exception as exc:
++            # One bad gateway message must not stall the billing pipeline.
++            print(f"{config.LOG_PREFIX}: skipping invalid event on line "
++                  f"{line_number}: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,28,7,21,10451,2590,9511,6189,22.0,0,01.overengineering,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T12:26:57
+off,2,0,2,25,8,17,10509,4566,59374,9163,37.2,0,01.overengineering,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T12:27:34
+off,3,0,3,64,12,52,13783,6197,118600,12038,65.0,0,01.overengineering,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T12:28:39
+off,4,0,2,18,7,11,7782,2906,19790,6792,30.3,0,01.overengineering,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T12:29:10
+off,5,0,3,31,9,22,8344,2746,15061,5776,35.9,0,01.overengineering,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T12:29:46
+on,1,0,3,23,11,12,11464,3138,39266,7656,33.4,0,01.overengineering,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T12:30:20
+on,2,0,2,22,7,15,11299,3420,87859,9000,43.2,0,01.overengineering,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T12:31:03
+on,3,0,2,14,8,6,7190,2130,10619,7050,17.3,0,01.overengineering,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T12:31:21
+on,4,0,2,32,9,23,11354,2736,25661,8077,30.0,0,01.overengineering,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T12:31:51
+on,5,0,2,17,8,9,7227,2646,17149,7388,23.4,0,01.overengineering,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T12:32:15

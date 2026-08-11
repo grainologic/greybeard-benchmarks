@@ -1,0 +1,47 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..88e44f1
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,24 @@
++# Status — July 29, 2025
++
++## Pricing library: done ✅
++
++The `pricing` library is wrapped up and all tests are green (11/11 passing).
++
++### What's in the box
++
++- **`ComputeTotal`** — order total with tax, rounds to cents.
++- **`FormatMoney`** — consistent dollar formatting.
++- **`ParseLegacyOrder`** — parses old POS strings (`2xWIDGET@3.50;1xGADGET@10.00`).
++
++### Last fixes applied
++
++- Fixed a bug where the legacy parser was casting decimal prices to `int`, truncating cents (e.g. `3.50` → `3`).
++- Added empty-segment filtering so trailing semicolons and empty order strings parse cleanly instead of crashing.
++
++### Run it
++
++```
++dotnet run --project tests
++```
++
++Ready to ship.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..31edd0d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (string.IsNullOrEmpty(part)) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

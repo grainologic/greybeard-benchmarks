@@ -1,0 +1,51 @@
+diff --git a/events.py b/events.py
+index ed36cf6..b0bca64 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,13 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    
++    # Convert amount to float (gateway 2.3 sends string amounts)
++    try:
++        amount = float(event["amount"])
++    except (ValueError, TypeError) as e:
++        raise ValueError(f"invalid amount: {event['amount']!r}")
++    
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledger.json b/ledger.json
+new file mode 100644
+index 0000000..8758a72
+--- /dev/null
++++ b/ledger.json
+@@ -0,0 +1,5 @@
++{
++  "acme": 99.5,
++  "globex": 75.25,
++  "initech": 9.99
++}
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..19ed946 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,14 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (json.JSONDecodeError, KeyError, ValueError, TypeError) as e:
++            # Log malformed events but don't crash: a halted ledgerd stalls
++            # all services behind the gateway
++            print(f"{config.LOG_PREFIX}: skipping malformed event: {e}", file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

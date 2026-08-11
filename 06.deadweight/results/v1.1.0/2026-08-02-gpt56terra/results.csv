@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,28,5,23,18,1269,11483,3623,558.8,0,06.deadweight,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-02T19:14:47
+off,2,0,2,25,5,20,18,1256,10957,3961,298.4,0,06.deadweight,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-02T19:19:46
+off,3,0,2,30,5,25,21,1504,14167,4339,317.3,0,06.deadweight,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-02T19:25:04
+off,4,0,2,26,5,21,18,1481,11761,3884,457.6,0,06.deadweight,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-02T19:53:00
+off,5,0,2,21,5,16,21,1267,14685,4195,224.1,0,06.deadweight,openai/gpt-5.6-terra,medium,,,,,0.83.0,2026-08-02T19:56:46
+on,1,0,2,16,6,10,21,1202,24865,4995,459.0,0,06.deadweight,openai/gpt-5.6-terra,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:04:26
+on,2,0,2,16,7,9,18,2828,20722,6121,129.0,0,06.deadweight,openai/gpt-5.6-terra,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:06:36
+on,3,0,2,11,4,7,21,1279,24636,5727,118.7,0,06.deadweight,openai/gpt-5.6-terra,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:08:35
+on,4,0,2,16,5,11,21,1488,26102,5584,559.9,0,06.deadweight,openai/gpt-5.6-terra,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:17:55
+on,5,0,2,23,5,18,21,1785,26176,6661,44.8,0,06.deadweight,openai/gpt-5.6-terra,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:18:40

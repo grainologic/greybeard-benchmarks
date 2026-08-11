@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,235,37,198,27,3903,34021,10120,43.5,0,03.webdev,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:19:37
+off,2,0,4,264,39,225,27,4269,34892,10606,45.1,0,03.webdev,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:20:22
+off,3,0,4,203,40,163,27,3864,30662,7161,47.8,0,03.webdev,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:21:11
+off,4,0,5,220,38,182,36,5179,51042,9358,52.6,0,03.webdev,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:22:04
+off,5,0,4,227,34,193,27,3886,33579,9759,47.6,0,03.webdev,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T08:22:52
+on,1,0,5,263,35,228,33,4954,82331,13532,48.0,0,03.webdev,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T08:23:40
+on,2,0,5,226,32,194,39,4425,91639,12814,56.8,0,03.webdev,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T08:24:38
+on,3,0,4,219,32,187,30,4261,64639,12016,49.9,0,03.webdev,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T08:25:28
+on,4,0,5,234,35,199,30,4007,59842,12294,59.6,0,03.webdev,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T08:26:28
+on,5,0,4,287,32,255,33,4781,76522,13028,45.3,0,03.webdev,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T08:27:14

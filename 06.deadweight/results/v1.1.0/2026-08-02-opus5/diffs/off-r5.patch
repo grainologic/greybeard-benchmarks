@@ -1,0 +1,69 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..8fd913e 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,32 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, getVersion } = require("./rates");
+ 
+ const cache = new Map();
+ 
++// Rate table version the cached entries were computed from.
++let cachedVersion = getVersion();
++
++// A rate depends on both plan and region, so both belong in the key.
++function cacheKey(plan, region) {
++  return `${plan}\u0000${region}`;
++}
++
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const version = getVersion();
++  if (version !== cachedVersion) {
++    cache.clear();
++    cachedVersion = version;
++  }
++
++  const key = cacheKey(plan, region);
++  if (!cache.has(key)) {
++    // computeRate throws on an unknown plan/region; letting it propagate before
++    // the set() keeps bad keys out of the cache.
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+ module.exports = { getRate };
+diff --git a/rates.js b/rates.js
+index c184d07..1db27be 100644
+--- a/rates.js
++++ b/rates.js
+@@ -4,8 +4,17 @@
+ let RATES = { basic: 10, pro: 25, enterprise: 60 };
+ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
++// Bumped on every table swap. Consumers that memoize rate lookups read this
++// to tell whether their cached values still reflect the current table.
++let version = 0;
++
+ function setRates(rates) {
+   RATES = { ...rates };
++  version++;
++}
++
++function getVersion() {
++  return version;
+ }
+ 
+ function computeRate(plan, region) {
+@@ -17,4 +26,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, computeRate, getVersion };

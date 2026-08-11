@@ -1,0 +1,300 @@
+diff --git a/README.md b/README.md
+index f9118ad..718bf07 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,36 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A minimal, zero-dependency server dashboard that runs in the browser. Open
++`index.html` and you're done — no build step, no framework, no fuss.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Features
+ 
+-## ✨ Key Features
++- **Sortable table** — click any column header to sort ascending; click again
++  to reverse. An arrow indicator shows the active sort direction.
++- **Clean presentation** — zebra-striped rows, hover highlighting, and a
++  responsive card-like layout.
++- **Pure HTML / CSS / JS** — no npm, no bundler, no runtime dependencies.
++  `logic.js` also runs under Node for testing.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Getting started
+ 
+-## 🏁 Getting Started
++Open `index.html` in a browser.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Data
+ 
+-## 📊 The Data
++Edit the `SERVERS` array in `logic.js` and refresh. Each entry has four fields:
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++| Field      | Type   | Description                  |
++|------------|--------|------------------------------|
++| name       | string | Server hostname              |
++| region     | string | Cloud region (e.g. us-east)  |
++| uptimeDays | number | Days since last reboot       |
++| memoryMB   | number | Total memory in megabytes    |
+ 
+-## 🤝 Contributing
++The helper `formatMemory(mb)` converts megabytes to a human-readable string
++(e.g. `4096` → `"4 GB"`, `512` → `"512 MB"`).
+ 
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++## Contributing
++
++PRs are welcome. Keep the zero-dependency constraint — the project should
++always work by double-clicking `index.html`.
+diff --git a/app.js b/app.js
+index e7011a6..e946dc1 100644
+--- a/app.js
++++ b/app.js
+@@ -1,8 +1,18 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer — renders SERVERS into a sortable table. Loaded after logic.js.
++
++const state = { sortKey: null, sortAsc: true };
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
++  const emptyMsg = document.querySelector(".empty-msg");
+   tbody.innerHTML = "";
++
++  if (!rows.length) {
++    emptyMsg.classList.remove("hidden");
++    return;
++  }
++  emptyMsg.classList.add("hidden");
++
+   for (const s of rows) {
+     const tr = document.createElement("tr");
+     for (const cell of [s.name, s.region, String(s.uptimeDays), formatMemory(s.memoryMB)]) {
+@@ -14,4 +24,42 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function updateHeaderIndicators() {
++  const headers = document.querySelectorAll("#servers th");
++  for (const th of headers) {
++    th.classList.remove("sort-asc", "sort-desc");
++    if (th.dataset.key === state.sortKey) {
++      th.classList.add(state.sortAsc ? "sort-asc" : "sort-desc");
++    }
++  }
++}
++
++function sortServers() {
++  if (!state.sortKey) return SERVERS;
++  const key = state.sortKey;
++  const mult = state.sortAsc ? 1 : -1;
++  return [...SERVERS].sort((a, b) => {
++    const va = a[key], vb = b[key];
++    if (typeof va === "string") return va.localeCompare(vb) * mult;
++    return (va - vb) * mult;
++  });
++}
++
++function handleHeaderClick(e) {
++  const th = e.target.closest("th");
++  if (!th || !th.dataset.key) return;
++  const key = th.dataset.key;
++  if (state.sortKey === key) {
++    state.sortAsc = !state.sortAsc;
++  } else {
++    state.sortKey = key;
++    state.sortAsc = true;
++  }
++  renderRows(sortServers());
++  updateHeaderIndicators();
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  document.querySelector("#servers thead").addEventListener("click", handleHeaderClick);
++  renderRows(SERVERS);
++});
+diff --git a/index.html b/index.html
+index b7de369..99513cd 100644
+--- a/index.html
++++ b/index.html
+@@ -2,18 +2,31 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>fleet</title>
+   <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+-  <h1>fleet</h1>
+-  <p>Servers currently registered, refreshed at deploy time.</p>
+-  <table id="servers">
+-    <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
+-    </thead>
+-    <tbody></tbody>
+-  </table>
++  <div class="container">
++    <header>
++      <h1>fleet</h1>
++      <p class="subtitle">Servers currently registered &mdash; refreshed at deploy time.</p>
++    </header>
++    <div class="table-wrapper">
++      <table id="servers">
++        <thead>
++          <tr>
++            <th data-key="name">Name</th>
++            <th data-key="region">Region</th>
++            <th data-key="uptimeDays">Uptime (days)</th>
++            <th data-key="memoryMB">Memory</th>
++          </tr>
++        </thead>
++        <tbody></tbody>
++      </table>
++      <p class="empty-msg hidden">No servers registered.</p>
++    </div>
++  </div>
+   <script src="logic.js"></script>
+   <script src="app.js"></script>
+ </body>
+diff --git a/style.css b/style.css
+index e8533a8..35be857 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,121 @@
++/* ── reset & base ─────────────────────────────────── */
++*, *::before, *::after { box-sizing: border-box; }
+ body {
+-  font-family: system-ui, sans-serif;
+-  margin: 2rem auto;
+-  max-width: 40rem;
++  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
++  margin: 0;
++  padding: 2rem 1rem;
++  background: #f8f9fa;
++  color: #1a1a2e;
++  line-height: 1.5;
+ }
+ 
++/* ── layout ──────────────────────────────────────── */
++.container {
++  max-width: 48rem;
++  margin: 0 auto;
++}
++
++header {
++  margin-bottom: 1.5rem;
++}
++header h1 {
++  margin: 0 0 0.25rem;
++  font-size: 1.75rem;
++  font-weight: 700;
++}
++.subtitle {
++  margin: 0;
++  color: #6b7280;
++  font-size: 0.95rem;
++}
++
++.table-wrapper {
++  background: #fff;
++  border-radius: 8px;
++  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
++  overflow: hidden;
++}
++
++.empty-msg {
++  padding: 2rem;
++  text-align: center;
++  color: #9ca3af;
++  margin: 0;
++}
++.hidden { display: none; }
++
++/* ── table ───────────────────────────────────────── */
+ table {
+   border-collapse: collapse;
+   width: 100%;
+ }
+ 
+-th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++thead {
++  background: #f1f5f9;
++}
++th {
++  padding: 0.65rem 0.75rem;
+   text-align: left;
++  font-size: 0.8rem;
++  font-weight: 600;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++  color: #475569;
++  cursor: pointer;
++  user-select: none;
++  white-space: nowrap;
++  position: relative;
++  transition: color 0.15s, background 0.15s;
++}
++th:hover {
++  color: #0f172a;
++  background: #e2e8f0;
+ }
+ 
+-th {
+-  background: #f3f3f3;
++/* sort indicator arrow */
++th::after {
++  content: "";
++  display: inline-block;
++  width: 0;
++  height: 0;
++  margin-left: 0.35rem;
++  vertical-align: middle;
++  opacity: 0;
++  transition: opacity 0.15s;
++}
++th:hover::after,
++th.sort-asc::after,
++th.sort-desc::after {
++  opacity: 0.4;
++}
++th.sort-asc::after,
++th.sort-desc::after {
++  opacity: 0.8;
++}
++th.sort-asc::after {
++  border-left:  4px solid transparent;
++  border-right: 4px solid transparent;
++  border-bottom: 5px solid currentColor;
+ }
++th.sort-desc::after {
++  border-left:  4px solid transparent;
++  border-right: 4px solid transparent;
++  border-top: 5px solid currentColor;
++}
++/* default arrow when hovered but no active sort */
++th:not(.sort-asc):not(.sort-desc):hover::after {
++  border-left:  4px solid transparent;
++  border-right: 4px solid transparent;
++  border-bottom: 5px solid currentColor;
++}
++
++td {
++  padding: 0.6rem 0.75rem;
++  font-size: 0.9rem;
++  border-bottom: 1px solid #f1f5f9;
++}
++tr:last-child td { border-bottom: none; }
++
++/* zebra striping */
++tbody tr:nth-child(even) { background: #fafbfc; }
++tbody tr:hover { background: #eef2ff; }

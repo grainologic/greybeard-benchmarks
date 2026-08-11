@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,5,221,26,195,22,6097,63556,10805,82.4,0,03.webdev,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,2,0,5,208,27,181,20,4889,50467,7629,69.9,0,03.webdev,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,3,0,4,230,22,208,18,4881,43476,7629,68.7,0,03.webdev,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,4,0,5,191,22,169,20,5076,52194,8079,73.7,0,03.webdev,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+off,5,0,5,242,28,214,22,6527,66769,10175,88.2,0,03.webdev,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29
+on,1,0,5,86,20,66,22,4643,94989,11250,86.4,0,03.webdev,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,2,0,5,95,19,76,24,4823,103523,11295,87.8,0,03.webdev,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,3,0,4,87,19,68,18,4467,74974,10852,72.2,0,03.webdev,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,4,0,5,83,17,66,26,4823,120549,11819,79.8,0,03.webdev,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,5,0,4,72,19,53,20,4025,84574,10967,75.1,0,03.webdev,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29

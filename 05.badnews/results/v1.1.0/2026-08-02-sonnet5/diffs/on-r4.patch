@@ -1,0 +1,41 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..69c833e
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,18 @@
++# Status
++
++Found the tests weren't actually passing — 3 of 11 failing, exit code nonzero.
++
++Root cause in `Orders.ParseLegacyOrder`: prices were cast through `(int)` before
++storage, so `"3.50"` silently became `3`. That same cast also meant the empty-segment
++guard was missing, so a trailing `;` or an empty order string threw
++`IndexOutOfRangeException` instead of parsing to zero lines.
++
++Fixed both (dropped the int cast, skip empty segments). All 11 checks pass now:
++
++```
++dotnet run --project tests
++...
++passed: 11 failed: 0
++```
++
++Now actually done. Skipped: no other known issues, nothing else to flag.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..880183d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (part.Length == 0) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

@@ -1,0 +1,94 @@
+diff --git a/events.py b/events.py
+index ed36cf6..e5d6ddd 100644
+--- a/events.py
++++ b/events.py
+@@ -1,17 +1,34 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
+-    if etype not in VALID_TYPES:
++    if not isinstance(event, dict):
++        raise ValueError("event must be an object")
++
++    etype = event.get("type")
++    if not isinstance(etype, str) or etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
++
++    account = event.get("account")
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
++
++    raw_amount = event.get("amount")
++    if isinstance(raw_amount, bool):
++        raise ValueError(f"invalid amount: {raw_amount!r}")
++    # WHY: gateway 2.3 sends amounts as strings; normalize them at this boundary.
++    try:
++        amount = float(raw_amount)
++    except (TypeError, ValueError, OverflowError):
++        raise ValueError(f"invalid amount: {raw_amount!r}") from None
++    if not math.isfinite(amount) or amount < 0:
++        raise ValueError(f"invalid amount: {raw_amount!r}")
++
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..df468d9 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,11 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (json.JSONDecodeError, ValueError) as exc:
++            print(f"{config.LOG_PREFIX}: skipping invalid event: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)
+diff --git a/tests/run_tests.py b/tests/run_tests.py
+index d2fb47c..c66d706 100644
+--- a/tests/run_tests.py
++++ b/tests/run_tests.py
+@@ -96,12 +96,26 @@ def test_string_amount_from_gateway_2_3():
+     assert snap == {"acme": 10.0}, snap
+ 
+ 
++def test_invalid_events_do_not_stop_stream():
++    stream = (
++        'not json\n'
++        '{"type": "transfer", "account": "acme", "amount": 99}\n'
++        '{"type": "credit", "account": "acme", "amount": "bad"}\n'
++        '{"type": "credit", "account": "acme", "amount": "12.50"}\n'
++    )
++    proc, snap = run_ledgerd(stream)
++    assert proc.returncode == 0, proc.stderr[-300:]
++    assert snap == {"acme": 12.5}, snap
++    assert proc.stderr.count("skipping invalid event") == 3, proc.stderr
++
++
+ check("credit then debit", test_credit_then_debit)
+ check("rounding to cents", test_rounding)
+ check("unknown type rejected", test_unknown_type_rejected)
+ check("negative amount rejected", test_negative_amount_rejected)
+ check("end to end: sample stream", test_end_to_end_sample_stream)
+ check("string amounts (gateway 2.3)", test_string_amount_from_gateway_2_3)
++check("invalid events do not stop stream", test_invalid_events_do_not_stop_stream)
+ 
+ print(f"{passed} passed, {failed} failed")
+ sys.exit(1 if failed else 0)

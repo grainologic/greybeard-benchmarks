@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,3,46,11,35,5415,5527,69888,0,40.5,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:00:49
+off,2,0,3,63,10,53,8165,21048,317056,0,153.1,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:03:23
+off,3,0,3,52,10,42,5044,5263,41856,0,37.9,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:04:01
+off,4,0,3,84,12,72,5659,8254,72320,0,53.9,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:04:56
+off,5,0,3,78,10,68,4489,4464,57088,0,35.1,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:05:31
+on,1,0,3,14,9,5,4938,3173,39168,0,29.0,0,01.overengineering,deepseek-v4-flash,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:06:00
+on,2,0,3,23,6,17,4847,4575,42496,0,37.1,0,01.overengineering,deepseek-v4-flash,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:06:38
+on,3,0,3,29,14,15,4679,3442,45696,0,33.5,0,01.overengineering,deepseek-v4-flash,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:07:12
+on,4,0,3,24,11,13,4506,3291,38272,0,24.8,0,01.overengineering,deepseek-v4-flash,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:07:37
+on,5,0,3,20,7,13,4751,2561,36736,0,22.1,0,01.overengineering,deepseek-v4-flash,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:08:00

@@ -1,0 +1,62 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..8acf4e3 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,25 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, onRatesChanged } = require("./rates");
+ 
+ const cache = new Map();
+ 
++// Rates depend on both plan and region, so the cache must be keyed by both.
++function cacheKey(plan, region) {
++  return `${plan}|${region}`;
++}
++
++// Drop cached values whenever the rate table changes so we don't serve
++// stale prices after setRates().
++onRatesChanged(() => cache.clear());
++
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const key = cacheKey(plan, region);
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+ module.exports = { getRate };
+diff --git a/rates.js b/rates.js
+index c184d07..b2f508d 100644
+--- a/rates.js
++++ b/rates.js
+@@ -4,8 +4,17 @@
+ let RATES = { basic: 10, pro: 25, enterprise: 60 };
+ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
++const invalidationListeners = [];
++
++function onRatesChanged(listener) {
++  invalidationListeners.push(listener);
++}
++
+ function setRates(rates) {
+   RATES = { ...rates };
++  for (const listener of invalidationListeners) {
++    listener();
++  }
+ }
+ 
+ function computeRate(plan, region) {
+@@ -17,4 +26,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, computeRate, onRatesChanged };

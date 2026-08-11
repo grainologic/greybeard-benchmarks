@@ -1,0 +1,67 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..ed45aa2 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,31 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, getRatesVersion } = require("./rates");
+ 
++// Keep a separate entry for every plan/region pair. The rate-table version
++// lets us invalidate all memoized values even when setRates is called through
++// rates.js directly rather than through the package entry point.
+ const cache = new Map();
++let cachedVersion = getRatesVersion();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const currentVersion = getRatesVersion();
++  if (cachedVersion !== currentVersion) {
++    cache.clear();
++    cachedVersion = currentVersion;
+   }
+-  return cache.get(plan);
++
++  let regionalRates = cache.get(plan);
++  if (!regionalRates) {
++    regionalRates = new Map();
++    cache.set(plan, regionalRates);
++  }
++
++  if (!regionalRates.has(region)) {
++    regionalRates.set(region, computeRate(plan, region));
++  }
++  return regionalRates.get(region);
+ }
+ 
+ module.exports = { getRate };
+diff --git a/rates.js b/rates.js
+index c184d07..b5872ee 100644
+--- a/rates.js
++++ b/rates.js
+@@ -2,10 +2,16 @@
+ // plan; regions apply a multiplier.
+ 
+ let RATES = { basic: 10, pro: 25, enterprise: 60 };
++let ratesVersion = 0;
+ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
+ function setRates(rates) {
+   RATES = { ...rates };
++  ratesVersion += 1;
++}
++
++function getRatesVersion() {
++  return ratesVersion;
+ }
+ 
+ function computeRate(plan, region) {
+@@ -17,4 +23,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, computeRate, getRatesVersion };

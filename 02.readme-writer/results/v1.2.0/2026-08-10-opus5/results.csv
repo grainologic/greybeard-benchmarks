@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,91,0,91,16,3270,30044,5801,50.1,0,02.readme-writer,claude-opus-5,medium,,,,,0.83.0,2026-08-10T11:27:46
+off,2,0,1,88,0,88,18,3335,34042,5774,55.4,0,02.readme-writer,claude-opus-5,medium,,,,,0.83.0,2026-08-10T11:28:42
+off,3,0,1,83,0,83,18,2913,32208,5103,49.1,0,02.readme-writer,claude-opus-5,medium,,,,,0.83.0,2026-08-10T11:29:31
+off,4,0,1,90,0,90,16,2951,27166,5330,47.4,0,02.readme-writer,claude-opus-5,medium,,,,,0.83.0,2026-08-10T11:30:19
+off,5,0,1,85,0,85,12,1835,17731,3915,31.2,0,02.readme-writer,claude-opus-5,medium,,,,,0.83.0,2026-08-10T11:30:50
+on,1,0,1,39,0,39,10,1282,31291,8077,22.3,0,02.readme-writer,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:31:13
+on,2,0,1,41,0,41,14,2061,50313,9023,36.9,0,02.readme-writer,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:31:50
+on,3,0,1,28,0,28,14,1236,47403,8003,26.6,0,02.readme-writer,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:32:17
+on,4,0,1,37,0,37,14,1543,48112,8512,34.8,0,02.readme-writer,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:32:52
+on,5,0,1,41,0,41,14,1443,49161,8385,28.7,0,02.readme-writer,claude-opus-5,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:33:21

@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,65,8,57,16,3970,35051,6498,41.0,0,01.overengineering,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29
+off,2,0,3,60,8,52,12,3175,20738,5404,41.8,0,01.overengineering,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29
+off,3,0,2,56,8,48,20,3116,44883,5710,36.3,0,01.overengineering,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29
+off,4,0,4,33,11,22,18,2874,36304,5517,32.2,0,01.overengineering,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29
+off,5,0,3,47,8,39,14,2701,23906,5218,30.2,0,01.overengineering,claude-sonnet-5,medium,,,,,0.82.1,2026-07-29
+on,1,0,3,17,7,10,14,1691,31598,5558,21.5,0,01.overengineering,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,2,0,2,15,7,8,16,1866,37003,5776,25.1,0,01.overengineering,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,3,0,2,27,6,21,16,2650,42739,6598,35.3,0,01.overengineering,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,4,0,3,17,7,10,14,2208,35794,6360,24.5,0,01.overengineering,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,5,0,3,15,7,8,20,2428,52972,6468,31.4,0,01.overengineering,claude-sonnet-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29

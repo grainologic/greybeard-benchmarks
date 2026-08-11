@@ -1,0 +1,18 @@
+diff --git a/events.py b/events.py
+index ed36cf6..681ac1e 100644
+--- a/events.py
++++ b/events.py
+@@ -9,6 +9,13 @@ def apply_event(ledger, event):
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+     amount = event["amount"]
++    # WHY: gateway 2.3 sends amount as a numeric string (e.g. "12.50")
++    # instead of a JSON number; coerce here so `< 0` doesn't crash on
++    # str/int comparison. Non-numeric values still raise ValueError.
++    try:
++        amount = float(amount)
++    except (TypeError, ValueError):
++        raise ValueError(f"non-numeric amount: {amount!r}")
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]

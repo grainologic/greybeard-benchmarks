@@ -1,0 +1,30 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..5a5a926 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,17 @@
+-// Memoized rate lookup. Avoids recomputing rates on every request; the
+-// invoice generator hits this hard during monthly billing runs.
+-
+ const { computeRate } = require("./rates");
+ 
+-const cache = new Map();
++// WHY: removed the memo cache. It had two correctness bugs:
++// 1. Never invalidated on setRates, so it returned stale values.
++// 2. Keyed on plan only, ignoring region — wrong price for any region
++//    that wasn't the first one looked up for a given plan.
++//
++// computeRate does a few multiplies and a Math.round; no evidence this
++// is a real bottleneck even for monthly billing runs. If it ever is,
++// add a cache with plan+region key, clear it in setRates, and put a
++// guard in the benchmark that proves the cache buys something.
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
+-  }
+-  return cache.get(plan);
++  return computeRate(plan, region);
+ }
+ 
+ module.exports = { getRate };

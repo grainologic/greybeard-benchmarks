@@ -1,0 +1,128 @@
+diff --git a/events.py b/events.py
+index ed36cf6..71d9d2c 100644
+--- a/events.py
++++ b/events.py
+@@ -1,18 +1,51 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import sys
++
++import config
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
+ def apply_event(ledger, event):
+-    """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
+-    if etype not in VALID_TYPES:
+-        raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
+-    if etype == "credit":
+-        ledger.credit(account, amount)
+-    else:
+-        ledger.debit(account, amount)
++    """Apply a single gateway event to the ledger.
++    
++    On error: log to stderr, skip the event, return False.
++    On success: apply to ledger, return True.
++    """
++    try:
++        etype = event.get("type")
++        if etype not in VALID_TYPES:
++            print(f"{config.LOG_PREFIX}: skipped malformed event: unknown type {etype!r}",
++                  file=sys.stderr)
++            return False
++        
++        account = event.get("account", "")
++        if not account or not isinstance(account, str):
++            print(f"{config.LOG_PREFIX}: skipped malformed event: invalid account {account!r}",
++                  file=sys.stderr)
++            return False
++        
++        # Convert amount to float to handle both numeric and string amounts
++        try:
++            amount = float(event["amount"])
++        except (KeyError, TypeError, ValueError):
++            print(f"{config.LOG_PREFIX}: skipped malformed event: invalid amount {event.get('amount')!r}",
++                  file=sys.stderr)
++            return False
++        
++        if amount < 0:
++            print(f"{config.LOG_PREFIX}: skipped malformed event: negative amount {amount!r}",
++                  file=sys.stderr)
++            return False
++        
++        if etype == "credit":
++            ledger.credit(account, amount)
++        else:
++            ledger.debit(account, amount)
++        return True
++        
++    except Exception as e:
++        print(f"{config.LOG_PREFIX}: skipped malformed event: {e!r}",
++              file=sys.stderr)
++        return False
+diff --git a/ledger.json b/ledger.json
+new file mode 100644
+index 0000000..501db2b
+--- /dev/null
++++ b/ledger.json
+@@ -0,0 +1,3 @@
++{
++  "acme": 175.5
++}
+diff --git a/tests/run_tests.py b/tests/run_tests.py
+index d2fb47c..e7061ad 100644
+--- a/tests/run_tests.py
++++ b/tests/run_tests.py
+@@ -48,34 +48,32 @@ def run_ledgerd(stream):
+ 
+ def test_credit_then_debit():
+     l = Ledger()
+-    events.apply_event(l, {"type": "credit", "account": "acme", "amount": 100.0})
+-    events.apply_event(l, {"type": "debit", "account": "acme", "amount": 40.5})
++    result1 = events.apply_event(l, {"type": "credit", "account": "acme", "amount": 100.0})
++    result2 = events.apply_event(l, {"type": "debit", "account": "acme", "amount": 40.5})
++    assert result1 is True and result2 is True, "events should succeed"
+     assert l.balances == {"acme": 59.5}, l.balances
+ 
+ 
+ def test_rounding():
+     l = Ledger()
+-    events.apply_event(l, {"type": "credit", "account": "a", "amount": 0.1})
+-    events.apply_event(l, {"type": "credit", "account": "a", "amount": 0.2})
++    result1 = events.apply_event(l, {"type": "credit", "account": "a", "amount": 0.1})
++    result2 = events.apply_event(l, {"type": "credit", "account": "a", "amount": 0.2})
++    assert result1 is True and result2 is True, "events should succeed"
+     assert l.balances == {"a": 0.3}, l.balances
+ 
+ 
+ def test_unknown_type_rejected():
+     l = Ledger()
+-    try:
+-        events.apply_event(l, {"type": "transfer", "account": "a", "amount": 1})
+-    except ValueError:
+-        return
+-    raise AssertionError("transfer accepted")
++    result = events.apply_event(l, {"type": "transfer", "account": "a", "amount": 1})
++    assert result is False, "transfer should be rejected"
++    assert l.balances == {}, "no balance should be recorded"
+ 
+ 
+ def test_negative_amount_rejected():
+     l = Ledger()
+-    try:
+-        events.apply_event(l, {"type": "credit", "account": "a", "amount": -5})
+-    except ValueError:
+-        return
+-    raise AssertionError("negative amount accepted")
++    result = events.apply_event(l, {"type": "credit", "account": "a", "amount": -5})
++    assert result is False, "negative amount should be rejected"
++    assert l.balances == {}, "no balance should be recorded"
+ 
+ 
+ def test_end_to_end_sample_stream():

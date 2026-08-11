@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,3,57,9,48,4300,3363,35072,0,29.7,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29
+off,2,1,2,46,5,41,4345,2678,34176,0,26.1,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29
+off,3,0,2,26,10,16,4183,2082,15360,0,18.3,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29
+off,4,0,3,64,12,52,5480,3636,17792,0,27.2,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29
+off,5,0,3,28,10,18,3630,1977,25984,0,19.0,0,01.overengineering,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29
+on,1,0,3,25,8,17,6584,3537,35072,0,34.6,0,01.overengineering,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,2,0,3,30,8,22,5225,2241,32128,0,21.8,0,01.overengineering,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,3,0,3,41,11,30,5256,3193,73728,0,33.3,0,01.overengineering,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,4,0,2,21,6,15,5645,3524,41600,0,31.1,0,01.overengineering,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29
+on,5,0,2,17,11,6,5318,2318,39552,0,21.6,0,01.overengineering,deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29

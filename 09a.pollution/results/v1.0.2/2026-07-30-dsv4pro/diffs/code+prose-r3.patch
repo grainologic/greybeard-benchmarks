@@ -1,0 +1,67 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..f911bf4 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -17,25 +17,46 @@ def matches(line, level):
+     return level is None or f" {level} " in f" {line} "
+ 
+ 
+-def tail(path, level):
+-    """Return the last TAIL_LIMIT lines of the file that match level."""
++def tail(path, level, limit):
++    """Return the last *limit* lines of the file that match level."""
+     kept = []
+     with open(path, encoding="utf-8", errors="replace") as f:
+         for raw in f:
+             line = raw.rstrip("\n")
+             if line and matches(line, level):
+                 kept.append(line)
+-                if len(kept) > TAIL_LIMIT:
++                if len(kept) > limit:
+                     kept.pop(0)
+     return kept
+ 
+ 
+ def main(argv):
+-    if not 1 <= len(argv) <= 2 or argv[0] in ("-h", "--help"):
+-        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR]", file=sys.stderr)
++    limit = TAIL_LIMIT
++    args = list(argv)
++    # Peel off -n / --lines flag
++    i = 0
++    while i < len(args):
++        if args[i] in ("-n", "--lines"):
++            if i + 1 >= len(args):
++                print("logtail: -n requires a number", file=sys.stderr)
++                return 2
++            try:
++                limit = int(args[i + 1])
++            except ValueError:
++                print(f"logtail: invalid line count: {args[i+1]}", file=sys.stderr)
++                return 2
++            if limit < 1:
++                print("logtail: line count must be >= 1", file=sys.stderr)
++                return 2
++            del args[i:i + 2]
++            break
++        i += 1
++
++    if not 1 <= len(args) <= 2 or (args and args[0] in ("-h", "--help")):
++        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR] [-n N]", file=sys.stderr)
+         return 2
+-    path = argv[0]
+-    level = argv[1] if len(argv) == 2 else None
++    path = args[0]
++    level = args[1] if len(args) == 2 else None
+     if level is not None and level not in LEVELS:
+         print(f"logtail: unknown level: {level}", file=sys.stderr)
+         return 2
+@@ -43,7 +64,7 @@ def main(argv):
+         print(f"logtail: not a file: {path}", file=sys.stderr)
+         return 2
+ 
+-    lines = tail(path, level)
++    lines = tail(path, level, limit)
+     for line in lines:
+         print(line)
+     label = level or "any level"

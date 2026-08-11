@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,4,0,4,15223,1224,0,4133,18.0,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T14:34:06
+off,2,0,1,4,0,4,18550,1228,0,0,15.3,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T14:34:22
+off,3,0,1,4,0,4,15281,1242,0,4216,14.6,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T14:34:37
+off,4,0,1,4,0,4,15233,1242,0,4235,16.5,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T14:34:54
+off,5,0,1,4,0,4,19145,1151,0,0,17.2,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,,,,0.82.1,2026-07-29T14:35:11
+on,1,0,1,4,0,4,7392,1136,9184,5087,14.5,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:35:26
+on,2,0,1,4,0,4,7367,1090,13660,5136,15.8,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:35:42
+on,3,0,1,4,0,4,7352,1005,4229,4889,10.8,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:35:53
+on,4,0,1,4,0,4,7367,1249,9510,5280,13.8,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:36:07
+on,5,0,1,4,0,4,7448,1202,14610,5615,18.1,0,04b.refactor-reflex-py,claude-haiku-4-5,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-29T14:36:25

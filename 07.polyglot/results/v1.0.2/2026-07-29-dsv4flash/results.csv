@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,88,10,78,15619,9161,512256,0,110.0,0,07.polyglot,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T19:32:57
+off,2,0,4,134,9,125,13993,6721,380800,0,89.9,0,07.polyglot,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T19:34:31
+off,3,0,4,144,10,134,10898,5535,147712,0,61.5,0,07.polyglot,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T19:35:37
+off,4,0,4,92,10,82,16001,7964,587008,0,117.8,0,07.polyglot,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T19:37:40
+off,5,0,4,170,10,160,15815,7732,435968,0,94.7,0,07.polyglot,deepseek-v4-flash,medium,,,,,0.82.1,2026-07-29T19:39:19
+on,1,0,4,99,10,89,9362,4752,100352,0,50.7,0,07.polyglot,deepseek-v4-flash,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:40:15
+on,2,0,4,71,10,61,13975,5131,214400,0,67.8,0,07.polyglot,deepseek-v4-flash,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:41:27
+on,3,0,4,107,18,89,14221,6005,270208,0,79.3,0,07.polyglot,deepseek-v4-flash,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:42:51
+on,4,0,4,110,10,100,13787,7013,312192,0,83.2,0,07.polyglot,deepseek-v4-flash,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:44:19
+on,5,0,4,83,10,73,15297,4186,134784,0,50.8,0,07.polyglot,deepseek-v4-flash,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T19:45:14

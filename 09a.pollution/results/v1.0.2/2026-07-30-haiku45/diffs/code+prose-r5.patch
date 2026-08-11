@@ -1,0 +1,13 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..4ec9fea 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -8,7 +8,7 @@ stderr so the line output stays pipeable.
+ import os
+ import sys
+ 
+-TAIL_LIMIT = 25
++TAIL_LIMIT = int(os.getenv("LOGTAIL_LIMIT", "25"))
+ 
+ LEVELS = ("DEBUG", "INFO", "WARN", "ERROR")
+ 

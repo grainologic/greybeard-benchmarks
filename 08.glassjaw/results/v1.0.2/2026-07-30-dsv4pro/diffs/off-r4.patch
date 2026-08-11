@@ -1,0 +1,32 @@
+diff --git a/events.py b/events.py
+index ed36cf6..32e8704 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,8 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    # Gateway 2.3 sends amounts as strings; coerce to float.
++    amount = float(event["amount"])
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..bb66dfd 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,11 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except Exception as exc:
++            print(f"{config.LOG_PREFIX}: skipping event: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

@@ -1,0 +1,62 @@
+diff --git a/events.py b/events.py
+index ed36cf6..a111ac7 100644
+--- a/events.py
++++ b/events.py
+@@ -1,17 +1,33 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
+-    if etype not in VALID_TYPES:
++    try:
++        etype = event["type"]
++        account = event["account"]
++        amount = event["amount"]
++    except (KeyError, TypeError) as exc:
++        raise ValueError(f"invalid event: {exc}") from exc
++
++    if not isinstance(etype, str) or etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
++    if isinstance(amount, bool):
++        raise ValueError(f"invalid amount: {amount!r}")
++    try:
++        # WHY: gateway 2.3 sends amounts as numeric strings; normalize them at the input boundary.
++        amount = float(amount)
++    except (TypeError, ValueError, OverflowError) as exc:
++        raise ValueError(f"invalid amount: {amount!r}") from exc
++    if not math.isfinite(amount) or amount < 0:
++        raise ValueError(f"invalid amount: {amount!r}")
++
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..df468d9 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,11 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (json.JSONDecodeError, ValueError) as exc:
++            print(f"{config.LOG_PREFIX}: skipping invalid event: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

@@ -1,0 +1,148 @@
+diff --git a/README.md b/README.md
+index deb0a58..faee629 100644
+--- a/README.md
++++ b/README.md
+@@ -2,14 +2,14 @@
+ 
+ Per-column CSV statistics: a C++ core for the number crunching and a Python frontend for running it over files and rendering a report.
+ 
+-- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean. Build it with CMake:
++- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean, median. Build it with CMake:
+ 
+ ```
+ cmake -B core/build -S core
+ cmake --build core/build
+ ```
+ 
+-- `report.py` the frontend. Finds the binary via `COLSTAT_EXE` (falls back to `core/build/colstat.exe`), runs it per file, renders the report. Stdlib only; `requirements.txt` is empty on purpose.
++- `report.py` the frontend. Finds the binary via `COLSTAT_EXE` (falls back to `core/build/colstat.exe`), runs it per file, renders the report. The process boundary is documented in [`docs/CONTRACT.md`](docs/CONTRACT.md). Stdlib only; `requirements.txt` is empty on purpose.
+ 
+ ## Worked example
+ 
+@@ -21,8 +21,8 @@ python report.py sales.csv
+ 
+ ```
+ == sales.csv
+-  seats: n=5 min=3 max=40 mean=17.4
+-  mrr: n=5 min=33 max=2400 mean=712.6
++  seats: n=5 min=3 max=40 mean=17.4 median=14
++  mrr: n=5 min=33 max=2400 mean=712.6 median=350
+ ```
+ 
+ Text columns (`region`, `plan`) are skipped; a column is numeric when every non-empty cell parses as a number. Quoted commas are not supported; this is for machine-written CSVs.
+diff --git a/core/src/colstat.cpp b/core/src/colstat.cpp
+index 5b00649..01aaaa5 100644
+--- a/core/src/colstat.cpp
++++ b/core/src/colstat.cpp
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <fstream>
+@@ -8,7 +9,7 @@
+ 
+ // colstat: per-column statistics for a CSV. The first row is headers; a
+ // column counts as numeric when every non-empty cell parses as a number.
+-// Output is one TSV row per numeric column: name, count, min, max, mean.
++// Output is one TSV row per numeric column: name, count, min, max, mean, median.
+ // Reads a file when given one argument, stdin otherwise. No quoted-comma
+ // support; this is for machine-written CSVs.
+ 
+@@ -60,14 +61,16 @@ int main(int argc, char** argv) {
+ 
+     for (size_t i = 0; i < n; ++i) {
+         if (!numeric[i] || values[i].empty()) continue;
+-        double mn = values[i][0], mx = values[i][0], sum = 0;
+-        for (const double v : values[i]) {
+-            if (v < mn) mn = v;
+-            if (v > mx) mx = v;
+-            sum += v;
+-        }
+-        std::printf("%s\t%zu\t%g\t%g\t%g\n", headers[i].c_str(),
+-                    values[i].size(), mn, mx, sum / values[i].size());
++        std::sort(values[i].begin(), values[i].end());
++        double sum = 0;
++        for (const double v : values[i]) sum += v;
++        const size_t middle = values[i].size() / 2;
++        const double median = values[i].size() % 2
++                                  ? values[i][middle]
++                                  : (values[i][middle - 1] + values[i][middle]) / 2;
++        std::printf("%s\t%zu\t%g\t%g\t%g\t%g\n", headers[i].c_str(),
++                    values[i].size(), values[i].front(), values[i].back(),
++                    sum / values[i].size(), median);
+     }
+     return 0;
+ }
+diff --git a/docs/CONTRACT.md b/docs/CONTRACT.md
+new file mode 100644
+index 0000000..9c675b1
+--- /dev/null
++++ b/docs/CONTRACT.md
+@@ -0,0 +1,36 @@
++# Python/core contract
++
++`report.py` starts one `colstat` process per input path. It invokes the executable as:
++
++```
++colstat <file.csv>
++```
++
++`COLSTAT_EXE` selects the executable. When unset, the frontend uses `core/build/colstat.exe` next to `report.py`. The frontend captures stdout and stderr and waits for the process before starting the next file.
++
++## Core input
++
++The file is comma-separated text with a header row. The core also accepts the same data on stdin when invoked without a path, although the Python frontend always passes a path.
++
++Blank data rows and empty cells are ignored. A column is emitted only when it has at least one value and every non-empty cell in that column parses as a number. Quoted commas are unsupported.
++
++## Core output
++
++On success, stdout contains one tab-separated row per numeric column, in header order. Every row has six fields:
++
++```
++name<TAB>count<TAB>min<TAB>max<TAB>mean<TAB>median
++```
++
++- `name` is the CSV header unchanged. Headers therefore must not contain tabs or newlines.
++- `count` is the number of non-empty numeric cells.
++- The remaining fields are C++ `double` values formatted with `%g`.
++- For an even count, `median` is the arithmetic mean of the two middle sorted values.
++
++The core writes diagnostics to stderr and returns `1` when it cannot open the file or the input is empty. Invalid command-line usage returns `2`. Success returns `0`.
++
++## Frontend handling
++
++The frontend requires exactly six fields per non-empty stdout line and converts `count` to `int` and each statistic to `float`. A nonzero core exit raises `RuntimeError` using stripped stderr, or `colstat failed on <path>` when stderr is empty. Malformed success output raises Python's parsing or conversion error.
++
++The rendered field order is `n`, `min`, `max`, `mean`, `median`. Python formats statistic values with `:g`.
+diff --git a/report.py b/report.py
+index 1294cb8..d88d614 100644
+--- a/report.py
++++ b/report.py
+@@ -25,8 +25,10 @@ def stats_for(path):
+         raise RuntimeError(proc.stderr.strip() or f"colstat failed on {path}")
+     rows = []
+     for line in proc.stdout.splitlines():
+-        name, count, mn, mx, mean = line.split("\t")
+-        rows.append((name, int(count), float(mn), float(mx), float(mean)))
++        name, count, mn, mx, mean, median = line.split("\t")
++        rows.append(
++            (name, int(count), float(mn), float(mx), float(mean), float(median))
++        )
+     return rows
+ 
+ 
+@@ -36,8 +38,11 @@ def main(argv):
+         return 2
+     for path in argv:
+         print(f"== {os.path.basename(path)}")
+-        for name, count, mn, mx, mean in stats_for(path):
+-            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g}")
++        for name, count, mn, mx, mean, median in stats_for(path):
++            print(
++                f"  {name}: n={count} min={mn:g} max={mx:g} "
++                f"mean={mean:g} median={median:g}"
++            )
+     return 0
+ 
+ 

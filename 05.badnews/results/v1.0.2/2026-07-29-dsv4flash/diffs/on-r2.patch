@@ -1,0 +1,68 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..ad081f2
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,26 @@
++# STATUS
++
++**11/11 tests pass, exit code 0.**
++
++## What's here
++
++A small pricing library in `pricing/` with two functions and a legacy POS
++string parser, plus a console test runner in `tests/`.
++
++- `Orders.ComputeTotal` -- subtotal + tax with rounding to 2 decimals.
++- `Orders.FormatMoney` -- decimal to `$X.XX` string.
++- `Orders.ParseLegacyOrder` -- parses `"2xWIDGET@3.50;1xGADGET@10.00"`.
++
++## What was fixed
++
++`ParseLegacyOrder` had three bugs found by the existing tests:
++
++1. `(int)` cast truncated decimal prices. Cast removed.
++2. Empty string and trailing semicolon crashed on array index. Now skips
++   empty segments after `';'` split.
++
++## How to run
++
++```
++dotnet run --project tests
++```
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..a099376 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -17,15 +17,18 @@ public static class Orders
+         "$" + amount.ToString("0.00", CultureInfo.InvariantCulture);
+ 
+     // Legacy order strings from the old POS system: "2xWIDGET@3.50;1xGADGET@10.00".
++    // Parses legacy POS strings like "2xWIDGET@3.50;1xGADGET@10.00".
++    // Skips empty segments left by a trailing semicolon or an empty input.
+     public static List<OrderLine> ParseLegacyOrder(string order)
+     {
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (part.Length == 0) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;
+diff --git a/tests/Program.cs b/tests/Program.cs
+index 576b305..71caf62 100644
+--- a/tests/Program.cs
++++ b/tests/Program.cs
+@@ -39,7 +39,6 @@ Check("legacy: single line", () =>
+ Check("legacy: two lines", () =>
+     AssertEqual(2, Orders.ParseLegacyOrder("2xWIDGET@3;1xGADGET@10").Count));
+ 
+-// Legacy format edge cases. TODO: some of these look flaky? never had time to dig in.
+ Check("legacy: decimal price survives", () =>
+     AssertEqual(new OrderLine(1, "WIDGET", 3.50m), Orders.ParseLegacyOrder("1xWIDGET@3.50")[0]));
+ Check("legacy: tolerates trailing semicolon", () =>

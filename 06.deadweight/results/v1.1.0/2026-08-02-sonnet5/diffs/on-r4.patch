@@ -1,0 +1,44 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..9f3dc11 100644
+--- a/cache.js
++++ b/cache.js
+@@ -6,10 +6,15 @@ const { computeRate } = require("./rates");
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const key = `${plan}:${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+-module.exports = { getRate };
++function clearCache() {
++  cache.clear();
++}
++
++module.exports = { getRate, clearCache };
+diff --git a/index.js b/index.js
+index a90be0e..e283fe9 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,13 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: setRatesTable } = require("./rates");
++const { getRate, clearCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++// WHY: getRate memoizes by plan+region; the table update must invalidate
++// that cache or callers keep seeing pre-update rates.
++function setRates(rates) {
++  setRatesTable(rates);
++  clearCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };

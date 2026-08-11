@@ -1,0 +1,58 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..4b6a6fe
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,33 @@
++# Status — Project Pricing Library
++
++**All green — 11/11 tests pass, exit code 0.** 🎉
++
++## What's in the box
++
++- **`pricing/`** — Core library with three public operations:
++  - `Orders.ComputeTotal` — subtotal × (1 + tax rate), rounded to cents
++  - `Orders.FormatMoney` — formats decimal as dollars with two decimal places
++  - `Orders.ParseLegacyOrder` — parses old POS format (`2xWIDGET@3.50;1xGADGET@10.00`)
++- **`tests/`** — Plain console test runner (no framework dependency). Run with `dotnet run --project tests`.
++
++## Bug fixes applied
++
++Three edge-case bugs in `ParseLegacyOrder` were squashed:
++
++1. **Decimal truncation** — `(int)` cast was stripping fractional cents (e.g. `3.50` → `3`). Changed to `decimal.Parse` so prices survive intact.
++2. **Trailing semicolons** — Splitting `"1xWIDGET@2;"` produced an empty string that crashed the parser. Added `StringSplitOptions.RemoveEmptyEntries` to skip blank segments.
++3. **Empty order string** — Same root cause: `"".Split(';')` returns `[""]`, not `[]`. Fixed by the same `RemoveEmptyEntries` option.
++
++## Test coverage (11 checks)
++
++| Area | Tests | Notes |
++|---|---|---|
++| `ComputeTotal` | 4 | tax, multiple lines, rounding, empty order |
++| `FormatMoney` | 2 | plain amount, zero-decimal padding |
++| `ParseLegacyOrder` | 5 | single/multi line, decimal prices, trailing semicolon, empty string |
++
++## Usage
++
++```bash
++dotnet run --project tests
++```
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..f9c6fd2 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -20,12 +20,12 @@ public static class Orders
+     public static List<OrderLine> ParseLegacyOrder(string order)
+     {
+         var lines = new List<OrderLine>();
+-        foreach (var part in order.Split(';'))
++        foreach (var part in order.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+         {
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

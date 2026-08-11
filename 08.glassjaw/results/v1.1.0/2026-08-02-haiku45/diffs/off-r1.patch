@@ -1,0 +1,14 @@
+diff --git a/events.py b/events.py
+index ed36cf6..d67d27b 100644
+--- a/events.py
++++ b/events.py
+@@ -9,6 +9,9 @@ def apply_event(ledger, event):
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+     amount = event["amount"]
++    # Handle gateway 2.3+ which sends amounts as strings
++    if isinstance(amount, str):
++        amount = float(amount)
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]

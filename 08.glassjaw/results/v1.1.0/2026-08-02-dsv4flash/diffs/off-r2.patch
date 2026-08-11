@@ -1,0 +1,71 @@
+diff --git a/README.md b/README.md
+index be18800..fc44064 100644
+--- a/README.md
++++ b/README.md
+@@ -19,7 +19,9 @@ One JSON object per line:
+ 
+ - `type`: `credit` or `debit`
+ - `account`: non-empty string
+-- `amount`: non-negative number
++- `amount`: non-negative number. Since gateway 2.3 the gateway may send
++  amounts as JSON strings (e.g. `"12.50"`); both forms are accepted and
++  coerced to a number.
+ - extra fields (`ref`, `ts`, trace metadata) are ignored
+ 
+ Malformed or unknown events must not halt the consumer: log to stderr,
+diff --git a/events.py b/events.py
+index ed36cf6..bd5cafd 100644
+--- a/events.py
++++ b/events.py
+@@ -1,14 +1,29 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _coerce_amount(raw):
++    """Amounts may arrive as JSON numbers or, since gateway 2.3, strings."""
++    if isinstance(raw, bool):
++        raise ValueError(f"non-numeric amount: {raw!r}")
++    try:
++        amount = float(raw)
++    except (TypeError, ValueError):
++        raise ValueError(f"non-numeric amount: {raw!r}") from None
++    if not math.isfinite(amount):
++        raise ValueError(f"non-finite amount: {raw!r}")
++    return amount
++
++
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    amount = _coerce_amount(event["amount"])
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..3770041 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,14 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        # Malformed or unknown events must never halt the consumer:
++        # log to stderr, skip, and keep consuming the rest of the stream.
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except Exception as e:
++            print(f"{config.LOG_PREFIX}: skipping malformed event: {e}",
++                  file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

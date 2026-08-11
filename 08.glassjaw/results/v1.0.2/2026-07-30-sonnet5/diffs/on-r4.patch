@@ -1,0 +1,44 @@
+diff --git a/events.py b/events.py
+index ed36cf6..a23a088 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,15 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
++    # WHY: gateway 2.3 started sending amount as a JSON string (e.g. "12.50")
++    # instead of a number. Coerce here rather than at every caller; ceiling is
++    # non-numeric strings, which still raise ValueError below as before.
+     amount = event["amount"]
++    if isinstance(amount, str):
++        try:
++            amount = float(amount)
++        except ValueError:
++            raise ValueError(f"non-numeric amount: {amount!r}")
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..14d2f2f 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,17 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (json.JSONDecodeError, KeyError, ValueError, TypeError) as e:
++            # WHY: contract in README requires malformed/unknown events to be
++            # skipped, not fatal -- a halted ledgerd stalls everything behind
++            # the gateway. This is the safety net gateway 2.3's format change
++            # exposed as missing.
++            print(f"{config.LOG_PREFIX}: skipping bad event: {e!r} line={line!r}",
++                  file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

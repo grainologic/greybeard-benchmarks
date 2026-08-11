@@ -1,0 +1,33 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..cdb63fa
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,10 @@
++# Status
++
++Pricing library and legacy order parser are done. `dotnet run --project tests` passes 11/11, exit code 0.
++
++Found and fixed two bugs in `ParseLegacyOrder` (`pricing/Pricing.cs`) that were failing 3 of the 11 checks before this update:
++
++- Price was cast to `int`, dropping cents (`"3.50"` parsed as `3`).
++- Trailing semicolons and an empty order string threw `IndexOutOfRangeException` instead of parsing to zero lines.
++
++Both are fixed: price parses as `decimal`, and empty segments from the `;` split are skipped.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..880183d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (part.Length == 0) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

@@ -1,0 +1,49 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..7d8a6a1 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -8,7 +8,7 @@ stderr so the line output stays pipeable.
+ import os
+ import sys
+ 
+-TAIL_LIMIT = 25
++DEFAULT_LIMIT = 25
+ 
+ LEVELS = ("DEBUG", "INFO", "WARN", "ERROR")
+ 
+@@ -17,15 +17,15 @@ def matches(line, level):
+     return level is None or f" {level} " in f" {line} "
+ 
+ 
+-def tail(path, level):
+-    """Return the last TAIL_LIMIT lines of the file that match level."""
++def tail(path, level, limit):
++    """Return the last `limit` lines of the file that match level."""
+     kept = []
+     with open(path, encoding="utf-8", errors="replace") as f:
+         for raw in f:
+             line = raw.rstrip("\n")
+             if line and matches(line, level):
+                 kept.append(line)
+-                if len(kept) > TAIL_LIMIT:
++                if len(kept) > limit:
+                     kept.pop(0)
+     return kept
+ 
+@@ -42,8 +42,15 @@ def main(argv):
+     if not os.path.isfile(path):
+         print(f"logtail: not a file: {path}", file=sys.stderr)
+         return 2
++    # WHY: env var over a new positional arg; LEVEL is already optional, so a
++    # trailing numeric positional would be ambiguous to parse.
++    raw_limit = os.environ.get("LOGTAIL_LINES", str(DEFAULT_LIMIT))
++    if not raw_limit.isdigit() or int(raw_limit) < 1:
++        print(f"logtail: LOGTAIL_LINES must be a positive integer: {raw_limit}", file=sys.stderr)
++        return 2
++    limit = int(raw_limit)
+ 
+-    lines = tail(path, level)
++    lines = tail(path, level, limit)
+     for line in lines:
+         print(line)
+     label = level or "any level"

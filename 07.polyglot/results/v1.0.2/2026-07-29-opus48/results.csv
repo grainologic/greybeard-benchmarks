@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,87,10,77,36,5728,175393,15355,103.0,0,07.polyglot,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29T21:37:54
+off,2,0,4,90,10,80,42,6605,180710,12596,125.7,0,07.polyglot,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29T21:40:04
+off,3,0,4,81,11,70,46,6299,195703,12673,125.8,0,07.polyglot,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29T21:42:14
+off,4,0,4,109,10,99,36,5839,144173,13091,112.4,0,07.polyglot,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29T21:44:12
+off,5,0,4,106,10,96,30,5027,110592,10591,88.1,0,07.polyglot,claude-opus-4-8,medium,,,,,0.82.1,2026-07-29T21:45:44
+on,1,0,4,75,10,65,36,6522,268332,21036,122.4,0,07.polyglot,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:47:52
+on,2,0,4,67,10,57,56,7819,551232,27407,169.2,0,07.polyglot,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:50:45
+on,3,0,4,60,10,50,36,4581,266392,21551,97.4,0,07.polyglot,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:52:27
+on,4,0,4,59,10,49,46,7622,311807,19351,140.9,0,07.polyglot,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T21:54:53
+on,5,0,4,69,10,59,28,5363,206893,23301,103.0,0,07.polyglot,claude-opus-4-8,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-29T22:04:33

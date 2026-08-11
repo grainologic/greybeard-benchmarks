@@ -1,0 +1,74 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..21d407f 100644
+--- a/cache.js
++++ b/cache.js
+@@ -1,15 +1,35 @@
+ // Memoized rate lookup. Avoids recomputing rates on every request; the
+ // invoice generator hits this hard during monthly billing runs.
+ 
+-const { computeRate } = require("./rates");
++const { computeRate, getVersion } = require("./rates");
+ 
+ const cache = new Map();
+ 
++// Version of the rate table the cached entries were computed from. When
++// setRates replaces the table this goes stale and we drop everything.
++let cachedVersion = getVersion();
++
++// A rate is a function of both plan and region, so both belong in the key.
++// \u0000 can't appear in a plan or region name, so it can't be confused with
++// a separator that happens to occur inside one of the parts.
++function cacheKey(plan, region) {
++  return `${plan}\u0000${region}`;
++}
++
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const version = getVersion();
++  if (version !== cachedVersion) {
++    cache.clear();
++    cachedVersion = version;
++  }
++
++  const key = cacheKey(plan, region);
++  if (!cache.has(key)) {
++    // If computeRate throws (unknown plan/region) nothing is cached, so the
++    // failure isn't memoized.
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+ module.exports = { getRate };
+diff --git a/rates.js b/rates.js
+index c184d07..4e4862f 100644
+--- a/rates.js
++++ b/rates.js
+@@ -4,8 +4,19 @@
+ let RATES = { basic: 10, pro: 25, enterprise: 60 };
+ const REGION_MULTIPLIER = { us: 1, eu: 1.1, apac: 0.9 };
+ 
++// Bumped on every mutation of the rate table. Consumers that memoize rate
++// lookups read this to detect that their cached values are stale. Kept here
++// because this module owns the mutable state; a callback/subscription would
++// mean rates.js depending on cache.js, which already depends on us.
++let version = 0;
++
+ function setRates(rates) {
+   RATES = { ...rates };
++  version++;
++}
++
++function getVersion() {
++  return version;
+ }
+ 
+ function computeRate(plan, region) {
+@@ -17,4 +28,4 @@ function computeRate(plan, region) {
+   return Math.round(base * mult * 100) / 100;
+ }
+ 
+-module.exports = { setRates, computeRate };
++module.exports = { setRates, computeRate, getVersion };

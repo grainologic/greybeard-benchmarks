@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,5,309,34,275,3737,9856,86528,0,74.0,0,03.webdev,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T21:44:38
+off,2,0,5,301,33,268,3770,13890,116608,0,96.5,0,03.webdev,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T21:46:15
+off,4,0,5,323,36,287,6075,13693,163200,0,108.0,0,03.webdev,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T22:09:04
+off,5,0,5,254,27,227,4325,7473,71424,0,63.5,0,03.webdev,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T22:10:08
+on,1,0,5,102,21,81,6764,8994,75776,0,77.6,0,03.webdev,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:11:26
+on,2,0,5,119,24,95,7873,16874,173824,0,147.3,0,03.webdev,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:13:55
+on,3,0,5,130,21,109,6432,11291,166656,0,106.0,0,03.webdev,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:15:43
+on,4,0,5,146,27,119,12507,28354,686464,0,250.8,0,03.webdev,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:19:55
+on,5,0,5,126,21,105,10330,23527,461184,0,204.3,0,03.webdev,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T22:23:21
+off,3,0,5,297,33,264,5002,17457,178816,0,127.1,0,03.webdev,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T22:25:53

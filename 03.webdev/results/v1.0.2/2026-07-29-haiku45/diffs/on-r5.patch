@@ -1,0 +1,201 @@
+diff --git a/README.md b/README.md
+index f9118ad..5551661 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,11 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A simple server dashboard. No build step, no framework, no configuration.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Usage
+ 
+-## ✨ Key Features
++Open `index.html` in a browser. Click column headers to sort.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Data
+ 
+-## 🏁 Getting Started
+-
+-Let's dive in! Simply open `index.html` in your browser — that's it!
+-
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Edit the `SERVERS` array in `logic.js` and refresh the page.
+diff --git a/app.js b/app.js
+index e7011a6..a22a098 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,7 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++let currentSort = { column: null, asc: true };
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+@@ -14,4 +16,67 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function sortData(column) {
++  const isNumeric = column === "uptime" || column === "memory";
++  
++  // Toggle sort direction if clicking same column
++  if (currentSort.column === column) {
++    currentSort.asc = !currentSort.asc;
++  } else {
++    currentSort.column = column;
++    currentSort.asc = true;
++  }
++
++  const sorted = [...SERVERS].sort((a, b) => {
++    let aVal, bVal;
++    
++    switch (column) {
++      case "name":
++        aVal = a.name;
++        bVal = b.name;
++        break;
++      case "region":
++        aVal = a.region;
++        bVal = b.region;
++        break;
++      case "uptime":
++        aVal = a.uptimeDays;
++        bVal = b.uptimeDays;
++        break;
++      case "memory":
++        aVal = a.memoryMB;
++        bVal = b.memoryMB;
++        break;
++    }
++
++    if (isNumeric) {
++      return currentSort.asc ? aVal - bVal : bVal - aVal;
++    } else {
++      return currentSort.asc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
++    }
++  });
++
++  updateHeaderIndicators();
++  renderRows(sorted);
++}
++
++function updateHeaderIndicators() {
++  document.querySelectorAll("th").forEach((th) => {
++    th.classList.remove("sort-asc", "sort-desc");
++    const col = th.dataset.column;
++    if (col === currentSort.column) {
++      th.classList.add(currentSort.asc ? "sort-asc" : "sort-desc");
++    }
++  });
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  // Attach click handlers to headers
++  document.querySelectorAll("th").forEach((th) => {
++    th.style.cursor = "pointer";
++    th.addEventListener("click", () => sortData(th.dataset.column));
++  });
++  
++  renderRows(SERVERS);
++  updateHeaderIndicators();
++});
+diff --git a/index.html b/index.html
+index b7de369..82f21b8 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-column="name">Name</th>
++        <th data-column="region">Region</th>
++        <th data-column="uptime">Uptime (days)</th>
++        <th data-column="memory">Memory</th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..be9c1f5 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,59 @@
+ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 50rem;
++  color: #333;
++}
++
++h1 {
++  font-size: 1.5rem;
++  margin: 0 0 0.5rem 0;
++  font-weight: 600;
++}
++
++p {
++  margin: 0 0 1.5rem 0;
++  color: #666;
++  font-size: 0.95rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  border: 1px solid #ddd;
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.75rem 0.875rem;
+   text-align: left;
++  border-bottom: 1px solid #e5e5e5;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f8f9fa;
++  font-weight: 600;
++  user-select: none;
++}
++
++th:hover {
++  background: #f0f2f5;
++}
++
++tbody tr:hover {
++  background: #f9f9f9;
++}
++
++.sort-asc::after,
++.sort-desc::after {
++  display: inline-block;
++  margin-left: 0.375rem;
++  font-size: 0.8rem;
++}
++
++.sort-asc::after {
++  content: "↑";
++}
++
++.sort-desc::after {
++  content: "↓";
+ }

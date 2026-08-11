@@ -1,0 +1,197 @@
+diff --git a/README.md b/README.md
+index f9118ad..6c0e474 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,23 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A static table of registered servers. It loads directly in a browser with no build step or dependencies.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Run
+ 
+-## ✨ Key Features
++Open `index.html` in a browser.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Sort the table
+ 
+-## 🏁 Getting Started
++Select any column heading to sort it in ascending order. Select the same heading again to reverse the order. The active heading shows its direction and exposes it to assistive technology.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Data
+ 
+-## 📊 The Data
++Edit the `SERVERS` array in `logic.js`, then refresh the page. Memory values are stored in MB and displayed as MB or whole GB.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Check
+ 
+-## 🤝 Contributing
++Run the sorting check with:
+ 
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++```sh
++node --test logic.test.js
++```
+diff --git a/app.js b/app.js
+index e7011a6..1cb179c 100644
+--- a/app.js
++++ b/app.js
+@@ -14,4 +14,24 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++document.addEventListener("DOMContentLoaded", () => {
++  let sortKey;
++  let direction = "asc";
++
++  document.querySelector("#servers thead").addEventListener("click", (event) => {
++    const button = event.target.closest("button[data-sort]");
++    if (!button) return;
++
++    const nextKey = button.dataset.sort;
++    direction = nextKey === sortKey && direction === "asc" ? "desc" : "asc";
++    sortKey = nextKey;
++    renderRows(sortServers(SERVERS, sortKey, direction));
++
++    for (const header of document.querySelectorAll("#servers th")) {
++      const active = header.contains(button);
++      header.setAttribute("aria-sort", active ? (direction === "asc" ? "ascending" : "descending") : "none");
++    }
++  });
++
++  renderRows(SERVERS);
++});
+diff --git a/index.html b/index.html
+index b7de369..011185b 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th aria-sort="none"><button type="button" data-sort="name">Name</button></th>
++        <th aria-sort="none"><button type="button" data-sort="region">Region</button></th>
++        <th aria-sort="none"><button type="button" data-sort="uptimeDays">Uptime (days)</button></th>
++        <th aria-sort="none"><button type="button" data-sort="memoryMB">Memory</button></th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/logic.js b/logic.js
+index b32f41b..7591bbe 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,15 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++function sortServers(rows, key, direction = "asc") {
++  return [...rows].sort((a, b) => {
++    const comparison = typeof a[key] === "string"
++      ? a[key].localeCompare(b[key])
++      : a[key] - b[key];
++    return direction === "desc" ? -comparison : comparison;
++  });
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortServers };
+ }
+diff --git a/logic.test.js b/logic.test.js
+new file mode 100644
+index 0000000..00a9c92
+--- /dev/null
++++ b/logic.test.js
+@@ -0,0 +1,9 @@
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const { SERVERS, sortServers } = require("./logic.js");
++
++test("sortServers orders text and numeric columns without changing the source", () => {
++  assert.deepEqual(sortServers(SERVERS, "name").map(({ name }) => name), ["ares", "boreas", "cronus", "dione", "eos"]);
++  assert.deepEqual(sortServers(SERVERS, "uptimeDays", "desc").map(({ uptimeDays }) => uptimeDays), [412, 230, 156, 87, 9]);
++  assert.deepEqual(SERVERS.map(({ name }) => name), ["ares", "boreas", "cronus", "dione", "eos"]);
++});
+diff --git a/style.css b/style.css
+index e8533a8..8ce9d79 100644
+--- a/style.css
++++ b/style.css
+@@ -1,4 +1,5 @@
+ body {
++  color: #1f2937;
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
+@@ -10,11 +11,58 @@ table {
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #d1d5db;
++  padding: 0.65rem 0.75rem;
+   text-align: left;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f3f4f6;
++}
++
++th button {
++  background: none;
++  border: 0;
++  color: inherit;
++  cursor: pointer;
++  font: inherit;
++  font-weight: 600;
++  padding: 0;
++  text-align: inherit;
++  width: 100%;
++}
++
++th[aria-sort="ascending"] button::after,
++th[aria-sort="descending"] button::after {
++  border: 0.3rem solid transparent;
++  content: "";
++  display: inline-block;
++  margin-left: 0.4rem;
++}
++
++th[aria-sort="ascending"] button::after {
++  border-bottom-color: #6b7280;
++  transform: translateY(-0.15rem);
++}
++
++th[aria-sort="descending"] button::after {
++  border-top-color: #6b7280;
++  transform: translateY(0.15rem);
++}
++
++th button:focus-visible {
++  outline: 2px solid #2563eb;
++  outline-offset: 3px;
++}
++
++tbody tr:nth-child(even) {
++  background: #f9fafb;
++}
++
++tbody tr:hover {
++  background: #eff6ff;
++}
++
++td:nth-child(3), td:nth-child(4) {
++  font-variant-numeric: tabular-nums;
+ }

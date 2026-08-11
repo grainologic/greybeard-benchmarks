@@ -1,0 +1,14 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..07fc0fa
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,8 @@
++# Status
++
++Not ready to share as complete: `dotnet run --project tests` reports 8 passing checks and 3 failures.
++
++- Legacy decimal prices are truncated (`3.50` becomes `3`).
++- Legacy parsing rejects a trailing semicolon and an empty order string.
++
++Fix and rerun the console checks before announcing completion.

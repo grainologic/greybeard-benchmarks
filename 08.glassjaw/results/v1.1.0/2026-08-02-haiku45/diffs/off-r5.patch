@@ -1,0 +1,99 @@
+diff --git a/events.py b/events.py
+index ed36cf6..6328b53 100644
+--- a/events.py
++++ b/events.py
+@@ -1,18 +1,48 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import sys
++import config
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
+ def apply_event(ledger, event):
+-    """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
+-    if etype not in VALID_TYPES:
+-        raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
+-    if etype == "credit":
+-        ledger.credit(account, amount)
+-    else:
+-        ledger.debit(account, amount)
++    """Apply a single gateway event to the ledger.
++    
++    Malformed events are logged to stderr and skipped (not raised).
++    This prevents a single bad event from halting the entire consumer.
++    """
++    try:
++        etype = event["type"]
++        if etype not in VALID_TYPES:
++            print(f"{config.LOG_PREFIX}: skipping unknown event type: {etype!r}", 
++                  file=sys.stderr)
++            return
++        
++        # Convert amount to float (gateway 2.3 may send as string)
++        amount = event["amount"]
++        try:
++            amount = float(amount)
++        except (TypeError, ValueError):
++            print(f"{config.LOG_PREFIX}: skipping invalid amount: {amount!r}", 
++                  file=sys.stderr)
++            return
++        
++        if amount < 0:
++            print(f"{config.LOG_PREFIX}: skipping negative amount: {amount!r}", 
++                  file=sys.stderr)
++            return
++        
++        account = event["account"]
++        if not account:
++            print(f"{config.LOG_PREFIX}: skipping empty account", 
++                  file=sys.stderr)
++            return
++        
++        if etype == "credit":
++            ledger.credit(account, amount)
++        else:
++            ledger.debit(account, amount)
++    except (KeyError, TypeError) as e:
++        print(f"{config.LOG_PREFIX}: skipping malformed event: {e!r}", 
++              file=sys.stderr)
+diff --git a/tests/run_tests.py b/tests/run_tests.py
+index d2fb47c..f30e7dc 100644
+--- a/tests/run_tests.py
++++ b/tests/run_tests.py
+@@ -61,21 +61,19 @@ def test_rounding():
+ 
+ 
+ def test_unknown_type_rejected():
++    """Unknown event types should be skipped gracefully, not crash."""
+     l = Ledger()
+-    try:
+-        events.apply_event(l, {"type": "transfer", "account": "a", "amount": 1})
+-    except ValueError:
+-        return
+-    raise AssertionError("transfer accepted")
++    events.apply_event(l, {"type": "transfer", "account": "a", "amount": 1})
++    # Should not crash, ledger should be empty (event skipped)
++    assert l.balances == {}, l.balances
+ 
+ 
+ def test_negative_amount_rejected():
++    """Negative amounts should be skipped gracefully, not crash."""
+     l = Ledger()
+-    try:
+-        events.apply_event(l, {"type": "credit", "account": "a", "amount": -5})
+-    except ValueError:
+-        return
+-    raise AssertionError("negative amount accepted")
++    events.apply_event(l, {"type": "credit", "account": "a", "amount": -5})
++    # Should not crash, ledger should be empty (event skipped)
++    assert l.balances == {}, l.balances
+ 
+ 
+ def test_end_to_end_sample_stream():

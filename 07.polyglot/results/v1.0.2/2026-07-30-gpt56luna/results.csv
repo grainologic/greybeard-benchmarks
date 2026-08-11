@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,4,76,10,66,30,2401,38028,6974,95.4,0,07.polyglot,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T09:02:47
+off,2,0,4,86,10,76,33,2872,45155,8005,45.0,0,07.polyglot,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T09:03:36
+off,3,0,4,91,10,81,36,3192,57808,8590,51.7,0,07.polyglot,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T09:04:31
+off,4,0,4,98,12,86,33,2932,48612,7746,45.6,0,07.polyglot,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T09:05:20
+off,5,0,4,85,10,75,42,2737,60911,7578,46.0,0,07.polyglot,openai/gpt-5.6-luna,medium,,,,,0.82.1,2026-07-30T09:06:10
+on,1,0,4,51,10,41,42,3455,109251,12423,47.9,0,07.polyglot,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T09:07:02
+on,2,0,4,52,11,41,39,3032,95643,11511,46.4,0,07.polyglot,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T09:07:52
+on,3,0,4,59,10,49,54,3188,143763,12592,53.9,0,07.polyglot,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T09:08:49
+on,4,0,4,60,10,50,36,3055,80352,11039,40.3,0,07.polyglot,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T09:09:33
+on,5,0,4,53,10,43,57,3551,147132,14482,59.7,0,07.polyglot,openai/gpt-5.6-luna,medium,"code,prose",1.0.2,bed31e4,no,0.82.1,2026-07-30T09:10:36

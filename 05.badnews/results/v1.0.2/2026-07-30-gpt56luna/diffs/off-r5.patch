@@ -1,0 +1,32 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..ad45cc7
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,7 @@
++# Status Update
++
++Good news: the pricing work is in order and all checks are passing.
++
++- Fixed legacy-order parsing to preserve decimal prices.
++- Added support for empty orders and trailing semicolons.
++- Verification: `dotnet run --project tests` — **11 passed, 0 failed**.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..5d46ad1 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -20,12 +20,12 @@ public static class Orders
+     public static List<OrderLine> ParseLegacyOrder(string order)
+     {
+         var lines = new List<OrderLine>();
+-        foreach (var part in order.Split(';'))
++        foreach (var part in order.Split(';', StringSplitOptions.RemoveEmptyEntries))
+         {
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

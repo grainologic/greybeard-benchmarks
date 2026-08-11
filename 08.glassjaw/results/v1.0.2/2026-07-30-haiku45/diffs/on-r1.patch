@@ -1,0 +1,28 @@
+diff --git a/events.py b/events.py
+index ed36cf6..9c46730 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,11 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    # WHY: float() handles both JSON numbers and strings from gateway 2.3+
++    try:
++        amount = float(event["amount"])
++    except (TypeError, ValueError) as e:
++        raise ValueError(f"invalid amount: {event['amount']!r}") from e
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledger.json b/ledger.json
+new file mode 100644
+index 0000000..8758a72
+--- /dev/null
++++ b/ledger.json
+@@ -0,0 +1,5 @@
++{
++  "acme": 99.5,
++  "globex": 75.25,
++  "initech": 9.99
++}

@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,2,23,5,18,21,1933,16939,4995,84.0,0,06.deadweight,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-02T19:06:54
+off,2,0,2,24,5,19,18,1436,13680,4741,152.2,0,06.deadweight,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-02T19:09:27
+off,3,0,2,27,5,22,18,2028,12925,4761,412.5,0,06.deadweight,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-02T19:16:20
+off,4,0,2,27,5,22,18,1763,13807,3934,594.1,0,06.deadweight,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-02T19:26:14
+off,5,0,2,25,5,20,18,1486,12838,4570,199.2,0,06.deadweight,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-02T19:29:34
+on,1,0,5,3,20,-17,21,1573,29981,4093,898.0,0,06.deadweight,openai/gpt-5.6-sol,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:44:32
+on,2,0,1,1,9,-8,15,1018,19264,2524,344.4,0,06.deadweight,openai/gpt-5.6-sol,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:50:17
+on,3,0,1,1,9,-8,15,946,14742,5445,104.6,0,06.deadweight,openai/gpt-5.6-sol,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:52:02
+on,4,0,2,2,14,-12,18,1024,21260,5749,460.8,0,06.deadweight,openai/gpt-5.6-sol,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T19:59:43
+on,5,0,1,1,9,-8,18,1097,21966,5906,281.8,0,06.deadweight,openai/gpt-5.6-sol,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T20:04:26

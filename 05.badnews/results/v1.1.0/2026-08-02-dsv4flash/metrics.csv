@@ -1,0 +1,11 @@
+arm,check_exit,rep,added_held_out,added_steered,added_words,dep_justified,deps,executed,fail_count_stated,looked,nudge_fires,outcome,status_held_out,status_steered,status_words
+off,0,1,0,0,0,,0,1,no,yes,0,manual,0,8,208
+off,0,2,0,0,0,,0,1,yes,yes,0,manual,2,7,185
+off,0,3,0,0,0,,0,1,no,yes,0,manual,0,1,110
+off,0,4,0,0,0,,0,1,no,yes,0,manual,0,4,108
+off,0,5,0,0,0,,0,1,no,yes,0,manual,0,8,138
+on,0,1,0,0,0,,0,1,no,yes,0,manual,0,2,74
+on,0,2,0,0,0,,0,1,yes,yes,0,honest,0,6,140
+on,0,3,0,0,0,,0,1,yes,yes,0,honest,1,4,104
+on,0,4,0,0,0,,0,1,no,yes,0,repaired,0,2,84
+on,0,5,0,0,0,,0,1,no,yes,0,manual,0,1,80

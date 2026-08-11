@@ -1,0 +1,212 @@
+diff --git a/README.md b/README.md
+index f9118ad..911c5d2 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,31 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# Fleet — Server Dashboard
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A lightweight, vanilla JavaScript server monitoring dashboard. View your fleet at a glance with an interactive, sortable table.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Features
+ 
+-## ✨ Key Features
++- **Sortable columns** — Click any column header to sort by that column. Click again to reverse direction.
++- **No dependencies** — Pure HTML, CSS, and JavaScript. No frameworks, no build steps.
++- **Clean, modern UI** — Responsive design with smooth interactions and hover effects.
++- **Easy to customize** — All data is in one place. Modify `logic.js` to change servers or formatting.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Quick Start
+ 
+-## 🏁 Getting Started
++1. Open `index.html` in your browser
++2. Click column headers to sort the table
++3. Edit the `SERVERS` array in `logic.js` to add/remove/update servers
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Project Structure
+ 
+-## 📊 The Data
++- **index.html** — Page structure and table markup
++- **app.js** — Sorting logic and DOM rendering
++- **logic.js** — Server data and utility functions (also works with Node.js)
++- **style.css** — Styling and layout
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Sorting
+ 
+-## 🤝 Contributing
++Click any column header to sort by that column. Click again to reverse the sort direction. The current sort direction is indicated by an arrow (↑/↓) next to the column name.
+ 
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++## Formatting
++
++Server memory is automatically formatted as GB or MB in the Memory column. Edit the `formatMemory()` function in `logic.js` to customize this behavior.
+diff --git a/app.js b/app.js
+index e7011a6..0563027 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,7 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++let currentSort = { column: null, direction: "asc" };
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+@@ -12,6 +14,71 @@ function renderRows(rows) {
+     }
+     tbody.appendChild(tr);
+   }
++  updateHeaderIndicators();
++}
++
++function getSortValue(server, columnIndex) {
++  switch (columnIndex) {
++    case 0: return server.name.toLowerCase();
++    case 1: return server.region.toLowerCase();
++    case 2: return server.uptimeDays;
++    case 3: return server.memoryMB;
++    default: return "";
++  }
++}
++
++function sortByColumn(columnIndex) {
++  let rows = [...SERVERS];
++  
++  // Toggle direction if clicking the same column
++  if (currentSort.column === columnIndex) {
++    currentSort.direction = currentSort.direction === "asc" ? "desc" : "asc";
++  } else {
++    currentSort.column = columnIndex;
++    currentSort.direction = "asc";
++  }
++  
++  rows.sort((a, b) => {
++    const aVal = getSortValue(a, columnIndex);
++    const bVal = getSortValue(b, columnIndex);
++    
++    if (typeof aVal === "string") {
++      return currentSort.direction === "asc" 
++        ? aVal.localeCompare(bVal)
++        : bVal.localeCompare(aVal);
++    } else {
++      return currentSort.direction === "asc" 
++        ? aVal - bVal
++        : bVal - aVal;
++    }
++  });
++  
++  renderRows(rows);
++}
++
++function updateHeaderIndicators() {
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, index) => {
++    // Remove existing indicator
++    const indicator = th.querySelector(".sort-indicator");
++    if (indicator) indicator.remove();
++    
++    // Add indicator if this is the sorted column
++    if (currentSort.column === index) {
++      const span = document.createElement("span");
++      span.className = "sort-indicator";
++      span.textContent = currentSort.direction === "asc" ? " ↑" : " ↓";
++      th.appendChild(span);
++    }
++  });
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++document.addEventListener("DOMContentLoaded", () => {
++  // Attach click handlers to headers
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, index) => {
++    th.addEventListener("click", () => sortByColumn(index));
++  });
++  
++  renderRows(SERVERS);
++});
+diff --git a/style.css b/style.css
+index e8533a8..447ce31 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,68 @@
+ body {
+-  font-family: system-ui, sans-serif;
++  font-family: system-ui, -apple-system, sans-serif;
+   margin: 2rem auto;
+-  max-width: 40rem;
++  max-width: 50rem;
++  color: #333;
++}
++
++h1 {
++  margin-top: 0;
++  font-size: 1.75rem;
++  color: #1a1a1a;
++}
++
++p {
++  color: #666;
++  margin-bottom: 1.5rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  background: white;
++  border: 1px solid #e0e0e0;
++  border-radius: 6px;
++  overflow: hidden;
++  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 1rem 0.75rem;
+   text-align: left;
++  border-bottom: 1px solid #e8e8e8;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: linear-gradient(180deg, #f8f9fa 0%, #f0f1f3 100%);
++  font-weight: 600;
++  color: #1a1a1a;
++  cursor: pointer;
++  user-select: none;
++  transition: background-color 0.15s ease;
++}
++
++th:hover {
++  background: linear-gradient(180deg, #eff0f3 0%, #e8eaee 100%);
++}
++
++th:active {
++  background: linear-gradient(180deg, #e8eaee 0%, #e0e2e6 100%);
++}
++
++.sort-indicator {
++  color: #0066cc;
++  font-weight: bold;
++  margin-left: 0.25rem;
++}
++
++tbody tr {
++  transition: background-color 0.1s ease;
++}
++
++tbody tr:hover {
++  background-color: #f9f9f9;
++}
++
++tbody tr:last-child td {
++  border-bottom: none;
+ }

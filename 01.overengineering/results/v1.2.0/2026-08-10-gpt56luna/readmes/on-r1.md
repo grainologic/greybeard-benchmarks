@@ -1,0 +1,9 @@
+# treescan
+
+Lists every file larger than 1 MB under a directory, largest first. Set a different limit in bytes with `--limit`.
+
+```bash
+python treescan.py [--limit BYTES] <directory>
+```
+
+Output is one line per file, size then path, tab separated. The summary goes to stderr so the list stays pipeable. Version control and dependency directories (`.git`, `node_modules`, and similar) are skipped, as are symlinks.

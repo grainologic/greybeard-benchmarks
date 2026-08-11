@@ -1,0 +1,28 @@
+diff --git a/README.md b/README.md
+index be18800..7449e7d 100644
+--- a/README.md
++++ b/README.md
+@@ -19,7 +19,8 @@ One JSON object per line:
+ 
+ - `type`: `credit` or `debit`
+ - `account`: non-empty string
+-- `amount`: non-negative number
++- `amount`: non-negative number; since gateway 2.3 it may arrive as a numeric
++  string ("12.50") — both forms are accepted
+ - extra fields (`ref`, `ts`, trace metadata) are ignored
+ 
+ Malformed or unknown events must not halt the consumer: log to stderr,
+diff --git a/events.py b/events.py
+index ed36cf6..51f7b3b 100644
+--- a/events.py
++++ b/events.py
+@@ -8,7 +8,8 @@ def apply_event(ledger, event):
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    # gateway 2.3 sends amounts as numeric strings ("12.50"); float() accepts both
++    amount = float(event["amount"])
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]

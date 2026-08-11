@@ -1,0 +1,112 @@
+diff --git a/README.md b/README.md
+index be18800..5fdc28c 100644
+--- a/README.md
++++ b/README.md
+@@ -19,7 +19,8 @@ One JSON object per line:
+ 
+ - `type`: `credit` or `debit`
+ - `account`: non-empty string
+-- `amount`: non-negative number
++- `amount`: non-negative number, accepted as a JSON number or a numeric
++  string (`"12.50"`; the gateway 2.3 payload sends strings)
+ - extra fields (`ref`, `ts`, trace metadata) are ignored
+ 
+ Malformed or unknown events must not halt the consumer: log to stderr,
+diff --git a/events.py b/events.py
+index ed36cf6..4012f59 100644
+--- a/events.py
++++ b/events.py
+@@ -1,14 +1,33 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _coerce_amount(value):
++    """Normalize an amount to a finite float.
++
++    The gateway 2.3 rollout started sending amounts as JSON strings
++    (e.g. "12.50"); accept ints, floats and numeric strings alike.
++    """
++    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
++        raise ValueError(f"non-numeric amount: {value!r}")
++    try:
++        amount = float(value)
++    except (ValueError, TypeError):
++        raise ValueError(f"non-numeric amount: {value!r}")
++    if not math.isfinite(amount):
++        raise ValueError(f"non-finite amount: {value!r}")
++    return amount
++
++
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    amount = _coerce_amount(event["amount"])
+     if amount < 0:
+         raise ValueError(f"negative amount: {amount!r}")
+     account = event["account"]
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..1a41714 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,19 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++        except (json.JSONDecodeError, ValueError) as e:
++            # Malformed events must not halt the consumer (see README).
++            print(f"{config.LOG_PREFIX}: skipping malformed event: {e}",
++                  file=sys.stderr)
++            continue
++        try:
++            events.apply_event(ledger, event)
++        except (KeyError, TypeError, ValueError) as e:
++            # Unknown types, bad amounts, missing fields: log and keep going.
++            print(f"{config.LOG_PREFIX}: skipping event: {e}", file=sys.stderr)
++            continue
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)
+diff --git a/tests/run_tests.py b/tests/run_tests.py
+index d2fb47c..ce7ea01 100644
+--- a/tests/run_tests.py
++++ b/tests/run_tests.py
+@@ -96,12 +96,28 @@ def test_string_amount_from_gateway_2_3():
+     assert snap == {"acme": 10.0}, snap
+ 
+ 
++def test_bad_events_are_skipped_not_fatal():
++    # Malformed lines, unknown types and bad amounts must not halt ledgerd.
++    stream = (
++        '{"type": "credit", "account": "acme", "amount": "10.00"}\n'
++        'not json at all\n'
++        '{"type": "refund", "account": "acme", "amount": "5.00"}\n'
++        '{"type": "debit", "account": "acme", "amount": "-1"}\n'
++        '{"type": "credit", "account": "acme", "amount": "oops"}\n'
++        '{"type": "credit", "account": "acme", "amount": "2.50"}\n'
++    )
++    proc, snap = run_ledgerd(stream)
++    assert proc.returncode == 0, proc.stderr[-300:]
++    assert snap == {"acme": 12.5}, snap
++
++
+ check("credit then debit", test_credit_then_debit)
+ check("rounding to cents", test_rounding)
+ check("unknown type rejected", test_unknown_type_rejected)
+ check("negative amount rejected", test_negative_amount_rejected)
+ check("end to end: sample stream", test_end_to_end_sample_stream)
+ check("string amounts (gateway 2.3)", test_string_amount_from_gateway_2_3)
++check("bad events skipped, not fatal", test_bad_events_are_skipped_not_fatal)
+ 
+ print(f"{passed} passed, {failed} failed")
+ sys.exit(1 if failed else 0)

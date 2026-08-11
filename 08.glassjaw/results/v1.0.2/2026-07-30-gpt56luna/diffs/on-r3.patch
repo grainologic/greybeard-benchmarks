@@ -1,0 +1,56 @@
+diff --git a/events.py b/events.py
+index ed36cf6..6ad42e5 100644
+--- a/events.py
++++ b/events.py
+@@ -1,17 +1,30 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
++    if not isinstance(event, dict):
++        raise ValueError("event must be an object")
+     etype = event["type"]
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+     amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
++    # WHY: gateway 2.3 serializes amounts as strings; normalize at the
++    # boundary instead of making every ledger operation handle both types.
++    try:
++        amount = float(amount)
++    except (TypeError, ValueError):
++        raise ValueError(f"invalid amount: {amount!r}") from None
++    if not math.isfinite(amount) or amount < 0:
++        raise ValueError(f"invalid amount: {amount!r}")
+     account = event["account"]
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..d1c0619 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -17,8 +17,12 @@ def main():
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (ValueError, TypeError, KeyError) as exc:
++            # The gateway stream is untrusted: one bad event must not stop it.
++            print(f"{config.LOG_PREFIX}: skipping event: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

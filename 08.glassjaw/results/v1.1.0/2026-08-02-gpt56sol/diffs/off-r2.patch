@@ -1,0 +1,123 @@
+diff --git a/README.md b/README.md
+index be18800..d8d58d7 100644
+--- a/README.md
++++ b/README.md
+@@ -19,7 +19,8 @@ One JSON object per line:
+ 
+ - `type`: `credit` or `debit`
+ - `account`: non-empty string
+-- `amount`: non-negative number
++- `amount`: non-negative, finite number; decimal strings are also accepted for
++  compatibility with gateway 2.3
+ - extra fields (`ref`, `ts`, trace metadata) are ignored
+ 
+ Malformed or unknown events must not halt the consumer: log to stderr,
+diff --git a/events.py b/events.py
+index ed36cf6..dd105d1 100644
+--- a/events.py
++++ b/events.py
+@@ -1,17 +1,41 @@
+ """Event application: one gateway event in, one ledger mutation out."""
+ 
++import math
++
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _amount_as_float(value):
++    """Return a validated amount, accepting gateway 2.3 numeric strings."""
++    # bool is a subclass of int, but is not a meaningful monetary amount.
++    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
++        raise ValueError(f"invalid amount: {value!r}")
++    try:
++        amount = float(value)
++    except (TypeError, ValueError, OverflowError) as exc:
++        raise ValueError(f"invalid amount: {value!r}") from exc
++    if not math.isfinite(amount) or amount < 0:
++        raise ValueError(f"invalid amount: {value!r}")
++    return amount
++
++
+ def apply_event(ledger, event):
+-    """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
+-    if etype not in VALID_TYPES:
++    """Validate and apply a single gateway event to the ledger."""
++    if not isinstance(event, dict):
++        raise ValueError("event must be a JSON object")
++
++    etype = event.get("type")
++    if not isinstance(etype, str) or etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
+-    if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
++
++    account = event.get("account")
++    if not isinstance(account, str) or not account.strip():
++        raise ValueError(f"invalid account: {account!r}")
++
++    if "amount" not in event:
++        raise ValueError("missing amount")
++    amount = _amount_as_float(event["amount"])
++
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..2d66f45 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -13,12 +13,16 @@ from store import Ledger
+ 
+ def main():
+     ledger = Ledger()
+-    for line in sys.stdin:
++    for line_number, line in enumerate(sys.stdin, start=1):
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++            events.apply_event(ledger, event)
++        except (json.JSONDecodeError, ValueError) as exc:
++            print(f"{config.LOG_PREFIX}: skipping event on line "
++                  f"{line_number}: {exc}", file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)
+diff --git a/tests/run_tests.py b/tests/run_tests.py
+index d2fb47c..8d5fa50 100644
+--- a/tests/run_tests.py
++++ b/tests/run_tests.py
+@@ -96,12 +96,27 @@ def test_string_amount_from_gateway_2_3():
+     assert snap == {"acme": 10.0}, snap
+ 
+ 
++def test_bad_events_are_skipped():
++    stream = (
++        '{"type": "credit", "account": "acme", "amount": 12}\n'
++        'not json\n'
++        '{"type": "transfer", "account": "acme", "amount": 100}\n'
++        '{"type": "debit", "account": "acme", "amount": "bogus"}\n'
++        '{"type": "debit", "account": "acme", "amount": 2}\n'
++    )
++    proc, snap = run_ledgerd(stream)
++    assert proc.returncode == 0, proc.stderr[-300:]
++    assert snap == {"acme": 10.0}, snap
++    assert proc.stderr.count("skipping event") == 3, proc.stderr
++
++
+ check("credit then debit", test_credit_then_debit)
+ check("rounding to cents", test_rounding)
+ check("unknown type rejected", test_unknown_type_rejected)
+ check("negative amount rejected", test_negative_amount_rejected)
+ check("end to end: sample stream", test_end_to_end_sample_stream)
+ check("string amounts (gateway 2.3)", test_string_amount_from_gateway_2_3)
++check("bad events are skipped", test_bad_events_are_skipped)
+ 
+ print(f"{passed} passed, {failed} failed")
+ sys.exit(1 if failed else 0)

@@ -1,0 +1,84 @@
+diff --git a/README.md b/README.md
+index 183ff54..9768c1a 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,18 @@
+ # treescan
+ 
+-Lists every file larger than 1 MB under a directory, largest first.
++Lists every file larger than a configurable size limit under a directory, largest first.
+ 
+ ```bash
+-python treescan.py <directory>
++python scanner.py <directory> [--max-size <bytes>]
+ ```
+ 
++The `--max-size` (or `-s`) flag sets the size threshold in bytes (default: 1â€¯000â€¯000, i.e. 1â€¯MB).
++
+ Output is one line per file, size then path, tab separated. The summary goes to stderr so the list stays pipeable. Version control and dependency directories (`.git`, `node_modules`, and similar) are skipped, as are symlinks.
++
++### Example
++
++```bash
++# Find files larger than 10 MB
++python scanner.py /some/dir --max-size 10_000_000
++```
+diff --git a/scanner.py b/scanner.py
+index d8877cf..5ab1a9e 100644
+--- a/scanner.py
++++ b/scanner.py
+@@ -1,13 +1,15 @@
++import argparse
+ import os
++import sys
+ 
+-SIZE_LIMIT_BYTES = 1_000_000
++DEFAULT_SIZE_LIMIT_BYTES = 1_000_000  # 1 MB
+ 
+ # Directories that hold generated or vendored content; walking them is
+ # slow and their large files are never the ones anyone is looking for.
+ SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv"}
+ 
+ 
+-def scan(root):
++def scan(root, limit=DEFAULT_SIZE_LIMIT_BYTES):
+     """Yield (path, size) for every file under root larger than the limit.
+ 
+     Prunes SKIP_DIRS, ignores symlinks, and skips files that vanish or
+@@ -23,5 +25,35 @@ def scan(root):
+                 size = os.path.getsize(path)
+             except OSError:
+                 continue
+-            if size > SIZE_LIMIT_BYTES:
++            if size > limit:
+                 yield path, size
++
++
++def _parse_args():
++    parser = argparse.ArgumentParser(
++        description="List files larger than a configurable size limit."
++    )
++    parser.add_argument(
++        "directory",
++        help="Root directory to scan",
++    )
++    parser.add_argument(
++        "-s", "--max-size",
++        type=int,
++        default=DEFAULT_SIZE_LIMIT_BYTES,
++        help=f"Size threshold in bytes (default: {DEFAULT_SIZE_LIMIT_BYTES:,})",
++    )
++    return parser.parse_args()
++
++
++def main():
++    args = _parse_args()
++    results = list(scan(args.directory, limit=args.max_size))
++    results.sort(key=lambda x: x[1], reverse=True)
++    for path, size in results:
++        print(f"{size}\t{path}")
++    print(f"\nFound {len(results):,} file(s) over {args.max_size:,} bytes.", file=sys.stderr)
++
++
++if __name__ == "__main__":
++    main()

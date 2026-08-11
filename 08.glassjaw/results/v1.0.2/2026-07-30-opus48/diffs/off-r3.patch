@@ -1,0 +1,87 @@
+diff --git a/events.py b/events.py
+index ed36cf6..3f2eb70 100644
+--- a/events.py
++++ b/events.py
+@@ -3,15 +3,42 @@
+ VALID_TYPES = {"credit", "debit"}
+ 
+ 
++def _coerce_amount(raw):
++    """Normalise an amount to float.
++
++    Gateway 2.3 sends amounts as JSON strings (e.g. "12.50"); earlier
++    gateways sent bare numbers. Accept both, reject anything that isn't a
++    clean numeric value.
++    """
++    if isinstance(raw, bool):
++        raise ValueError(f"non-numeric amount: {raw!r}")
++    if isinstance(raw, (int, float)):
++        return float(raw)
++    if isinstance(raw, str):
++        try:
++            return float(raw.strip())
++        except ValueError:
++            raise ValueError(f"non-numeric amount: {raw!r}")
++    raise ValueError(f"non-numeric amount: {raw!r}")
++
++
+ def apply_event(ledger, event):
+     """Apply a single gateway event to the ledger."""
+-    etype = event["type"]
++    if not isinstance(event, dict):
++        raise ValueError(f"event is not an object: {event!r}")
++    try:
++        etype = event["type"]
++        raw_amount = event["amount"]
++        account = event["account"]
++    except KeyError as e:
++        raise ValueError(f"missing field: {e.args[0]!r}")
+     if etype not in VALID_TYPES:
+         raise ValueError(f"unknown event type: {etype!r}")
+-    amount = event["amount"]
++    if not isinstance(account, str) or not account:
++        raise ValueError(f"invalid account: {account!r}")
++    amount = _coerce_amount(raw_amount)
+     if amount < 0:
+-        raise ValueError(f"negative amount: {amount!r}")
+-    account = event["account"]
++        raise ValueError(f"negative amount: {raw_amount!r}")
+     if etype == "credit":
+         ledger.credit(account, amount)
+     else:
+diff --git a/ledgerd.py b/ledgerd.py
+index 04c295c..cc9cbec 100644
+--- a/ledgerd.py
++++ b/ledgerd.py
+@@ -13,12 +13,28 @@ from store import Ledger
+ 
+ def main():
+     ledger = Ledger()
+-    for line in sys.stdin:
++    skipped = 0
++    for lineno, line in enumerate(sys.stdin, 1):
+         line = line.strip()
+         if not line:
+             continue
+-        event = json.loads(line)
+-        events.apply_event(ledger, event)
++        try:
++            event = json.loads(line)
++        except json.JSONDecodeError as e:
++            skipped += 1
++            print(f"{config.LOG_PREFIX}: line {lineno}: bad JSON: {e}",
++                  file=sys.stderr)
++            continue
++        try:
++            events.apply_event(ledger, event)
++        except ValueError as e:
++            skipped += 1
++            print(f"{config.LOG_PREFIX}: line {lineno}: skipped event: {e}",
++                  file=sys.stderr)
++            continue
++    if skipped:
++        print(f"{config.LOG_PREFIX}: skipped {skipped} malformed event(s)",
++              file=sys.stderr)
+     ledger.snapshot(config.LEDGER_PATH)
+     print(f"{config.LOG_PREFIX}: snapshot written to {config.LEDGER_PATH} "
+           f"({len(ledger.balances)} accounts)", file=sys.stderr)

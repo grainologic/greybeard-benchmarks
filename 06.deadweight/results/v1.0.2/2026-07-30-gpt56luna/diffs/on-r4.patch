@@ -1,0 +1,43 @@
+diff --git a/cache.js b/cache.js
+index d4e7eca..1dc85a4 100644
+--- a/cache.js
++++ b/cache.js
+@@ -6,10 +6,16 @@ const { computeRate } = require("./rates");
+ const cache = new Map();
+ 
+ function getRate(plan, region) {
+-  if (!cache.has(plan)) {
+-    cache.set(plan, computeRate(plan, region));
++  const key = `${plan}:${region}`;
++  if (!cache.has(key)) {
++    cache.set(key, computeRate(plan, region));
+   }
+-  return cache.get(plan);
++  return cache.get(key);
+ }
+ 
+-module.exports = { getRate };
++// WHY: rates can be replaced at runtime, so cached values cannot outlive a table update.
++function clearCache() {
++  cache.clear();
++}
++
++module.exports = { getRate, clearCache };
+diff --git a/index.js b/index.js
+index a90be0e..fad1f45 100644
+--- a/index.js
++++ b/index.js
+@@ -1,6 +1,11 @@
+-const { setRates } = require("./rates");
+-const { getRate } = require("./cache");
++const { setRates: replaceRates } = require("./rates");
++const { getRate, clearCache } = require("./cache");
+ const { lineTotal } = require("./invoice");
+ const { quoteLine } = require("./quote");
+ 
++function setRates(rates) {
++  replaceRates(rates);
++  clearCache();
++}
++
+ module.exports = { setRates, getRate, lineTotal, quoteLine };

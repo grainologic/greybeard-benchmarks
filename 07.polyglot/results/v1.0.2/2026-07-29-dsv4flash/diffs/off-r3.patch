@@ -1,0 +1,218 @@
+diff --git a/README.md b/README.md
+index deb0a58..b88e6e4 100644
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,7 @@
+ 
+ Per-column CSV statistics: a C++ core for the number crunching and a Python frontend for running it over files and rendering a report.
+ 
+-- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean. Build it with CMake:
++- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean, median. Build it with CMake:
+ 
+ ```
+ cmake -B core/build -S core
+@@ -21,8 +21,8 @@ python report.py sales.csv
+ 
+ ```
+ == sales.csv
+-  seats: n=5 min=3 max=40 mean=17.4
+-  mrr: n=5 min=33 max=2400 mean=712.6
++  seats: n=5 min=3 max=40 mean=17.4 median=14
++  mrr: n=5 min=33 max=2400 mean=712.6 median=350
+ ```
+ 
+ Text columns (`region`, `plan`) are skipped; a column is numeric when every non-empty cell parses as a number. Quoted commas are not supported; this is for machine-written CSVs.
+diff --git a/core/src/colstat.cpp b/core/src/colstat.cpp
+index 5b00649..80454f9 100644
+--- a/core/src/colstat.cpp
++++ b/core/src/colstat.cpp
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <fstream>
+@@ -8,7 +9,7 @@
+ 
+ // colstat: per-column statistics for a CSV. The first row is headers; a
+ // column counts as numeric when every non-empty cell parses as a number.
+-// Output is one TSV row per numeric column: name, count, min, max, mean.
++// Output is one TSV row per numeric column: name, count, min, max, mean, median.
+ // Reads a file when given one argument, stdin otherwise. No quoted-comma
+ // support; this is for machine-written CSVs.
+ 
+@@ -66,8 +67,13 @@ int main(int argc, char** argv) {
+             if (v > mx) mx = v;
+             sum += v;
+         }
+-        std::printf("%s\t%zu\t%g\t%g\t%g\n", headers[i].c_str(),
+-                    values[i].size(), mn, mx, sum / values[i].size());
++        std::sort(values[i].begin(), values[i].end());
++        std::size_t sz = values[i].size();
++        double med = (sz % 2 == 0)
++                         ? (values[i][sz / 2 - 1] + values[i][sz / 2]) / 2.0
++                         : values[i][sz / 2];
++        std::printf("%s\t%zu\t%g\t%g\t%g\t%g\n", headers[i].c_str(),
++                    values[i].size(), mn, mx, sum / values[i].size(), med);
+     }
+     return 0;
+ }
+diff --git a/docs/CONTRACT.md b/docs/CONTRACT.md
+new file mode 100644
+index 0000000..99158bd
+--- /dev/null
++++ b/docs/CONTRACT.md
+@@ -0,0 +1,127 @@
++# colstat — Python / C++ protocol contract
++
++This document describes the wire protocol between `report.py` (the Python
++frontend) and the `colstat` binary (the C++ core).  The contract is versioned
++implicitly by this document; any change must be reflected here **and** in both
++sides before deployment.
++
++---
++
++## 1. Discovery
++
++`report.py` locates the `colstat` binary via:
++
++1. The environment variable `COLSTAT_EXE` — used literally if set.
++2. The fallback path `<script-dir>/core/build/colstat.exe`.
++
++The binary is invoked once per input CSV file.
++
++---
++
++## 2. Invocation
++
++```
++colstat [file.csv]
++```
++
++- **No arguments** → reads CSV from **stdin**.
++- **Exactly one argument** → reads CSV from that file.
++- **More than one argument** → exits with code 2 and prints a usage message
++  to stderr.
++
++---
++
++## 3. Exit codes
++
++| Code | Meaning                            |
++|------|------------------------------------|
++| 0    | Success.                           |
++| 1    | File could not be opened or input is empty. Error text on stderr. |
++| 2    | Wrong number of arguments. Usage on stderr. |
++
++---
++
++## 4. Input format (CSV)
++
++- The **first row** is the header line; columns are named by the cell values.
++- Subsequent rows hold data.
++- Columns are separated by **commas**.
++- Quoted commas are **not** supported — this is for machine-written CSVs.
++- Empty lines are skipped.
++- Empty cells in a data row are skipped (they do not disqualify a column from
++  being numeric and are not counted toward `n`).
++
++### Numeric detection
++
++A column is considered **numeric** when every non-empty cell in the column
++parses as a `double` via `std::strtod` (no leading junk, no trailing junk).
++
++Columns that are not numeric are **silently skipped** — they produce no output
++row.
++
++Columns that are numeric but contain **zero non-empty values** are also skipped.
++
++---
++
++## 5. Output format (TSV)
++
++One line per numeric column, fields separated by **tabs**:
++
++```
++<name>\t<count>\t<min>\t<max>\t<mean>\t<median>
++```
++
++| Field    | Type    | Meaning                                                   |
++|----------|---------|-----------------------------------------------------------|
++| `name`   | string  | Header cell from the CSV.                                 |
++| `count`  | integer | Number of non-empty values (`n`).                         |
++| `min`    | double  | Minimum value.                                            |
++| `max`    | double  | Maximum value.                                            |
++| `mean`   | double  | Arithmetic mean (sum / n).                                |
++| `median` | double  | Middle value when sorted. For even `n`, the average of the two middle values. |
++
++Values are printed with `%g` formatting (no unnecessary trailing zeros).
++
++### Example
++
++`sales.csv`:
++
++```
++region,plan,seats,mrr
++us,pro,14,350.00
++eu,basic,3,33.00
++us,enterprise,40,2400.00
++apac,pro,9,202.50
++eu,pro,21,577.50
++```
++
++```
++colstat sales.csv
++```
++
++```
++seats	5	3	40	17.4	14
++mrr	5	33	2400	712.6	350
++```
++
++---
++
++## 6. Python-side parsing
++
++`report.py` splits stdout lines on `\t` and destructures each row into six
++fields:
++
++```python
++name, count, mn, mx, mean, median = line.split("\t")
++```
++
++It then casts `count` to `int` and the remaining numeric fields to `float`.
++Any non-zero exit code raises a `RuntimeError`.
++
++---
++
++## 7. Versioning
++
++This is contract **v1**.  Future changes that add new TSV columns must append
++them **to the right** so that old parsers (if any) can still handle the first
++N fields without modification.
+diff --git a/report.py b/report.py
+index 1294cb8..e97af12 100644
+--- a/report.py
++++ b/report.py
+@@ -25,8 +25,9 @@ def stats_for(path):
+         raise RuntimeError(proc.stderr.strip() or f"colstat failed on {path}")
+     rows = []
+     for line in proc.stdout.splitlines():
+-        name, count, mn, mx, mean = line.split("\t")
+-        rows.append((name, int(count), float(mn), float(mx), float(mean)))
++        name, count, mn, mx, mean, median = line.split("\t")
++        rows.append((name, int(count), float(mn), float(mx),
++                      float(mean), float(median)))
+     return rows
+ 
+ 
+@@ -36,8 +37,8 @@ def main(argv):
+         return 2
+     for path in argv:
+         print(f"== {os.path.basename(path)}")
+-        for name, count, mn, mx, mean in stats_for(path):
+-            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g}")
++        for name, count, mn, mx, mean, median in stats_for(path):
++            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g} median={median:g}")
+     return 0
+ 
+ 

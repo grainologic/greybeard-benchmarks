@@ -1,0 +1,284 @@
+diff --git a/README.md b/README.md
+index f9118ad..4981a06 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,47 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# ⚡ Fleet — Your Ultimate Server Dashboard
+ 
+ ![badge](https://img.shields.io/badge/status-awesome-brightgreen)
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++Fleet is a beautiful, fast server dashboard with **interactive sorting**, **responsive design**, and zero dependencies. Perfect for monitoring your infrastructure at a glance.
+ 
+ ## ✨ Key Features
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++- **⚡ Sortable columns** — Click any header to sort ascending/descending with visual indicators
++- **🎨 Modern, polished UI** — Gradient backgrounds, smooth animations, and beautiful hover effects
++- **⚙️ Zero framework overhead** — Vanilla JavaScript, no dependencies, lightning-fast rendering
++- **📱 Responsive design** — Works great on desktop and mobile
++- **🔧 Simple data management** — Edit the `SERVERS` array in `logic.js` and refresh
+ 
+ ## 🏁 Getting Started
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++Super simple:
+ 
+-## 📊 The Data
++1. Open `index.html` in your browser — that's it!
++2. Click any column header to sort by that column
++3. Click again to reverse the sort order
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## 📊 Managing Your Data
++
++Server data lives in `logic.js`. Just edit the `SERVERS` array:
++
++```javascript
++const SERVERS = [
++  { name: "server-name", region: "region-code", uptimeDays: 100, memoryMB: 8192 },
++  // ... more servers
++];
++```
++
++Refresh the page and your data appears instantly.
++
++## 🎯 Sorting
++
++Click any column header to sort:
++- **Name** or **Region** — alphabetical
++- **Uptime** or **Memory** — numerical
++- Click again to toggle ascending/descending
++
++Visual indicators (↑ ↓) show the current sort state.
+ 
+ ## 🤝 Contributing
+ 
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++We welcome contributions! Feel free to open a PR to make Fleet even better — whether it's features, performance improvements, or design enhancements.
+diff --git a/app.js b/app.js
+index e7011a6..23725d8 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,6 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table with sorting. Loaded after logic.js.
++
++let sortState = { column: null, direction: "asc" };
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +16,59 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function sortRows(data, columnIndex) {
++  const columnNames = ["name", "region", "uptimeDays", "memoryMB"];
++  const columnKey = columnNames[columnIndex];
++
++  // Toggle direction if same column clicked
++  if (sortState.column === columnIndex) {
++    sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
++  } else {
++    sortState.column = columnIndex;
++    sortState.direction = "asc";
++  }
++
++  const sorted = [...data].sort((a, b) => {
++    let aVal = a[columnKey];
++    let bVal = b[columnKey];
++
++    // Numeric comparison for uptime and memory
++    if (columnKey === "uptimeDays" || columnKey === "memoryMB") {
++      aVal = Number(aVal);
++      bVal = Number(bVal);
++    } else {
++      // String comparison
++      aVal = String(aVal).toLowerCase();
++      bVal = String(bVal).toLowerCase();
++    }
++
++    if (aVal < bVal) return sortState.direction === "asc" ? -1 : 1;
++    if (aVal > bVal) return sortState.direction === "asc" ? 1 : -1;
++    return 0;
++  });
++
++  updateHeaderStates();
++  renderRows(sorted);
++}
++
++function updateHeaderStates() {
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, idx) => {
++    th.classList.remove("sort-asc", "sort-desc", "sortable");
++    th.classList.add("sortable");
++    if (idx === sortState.column) {
++      th.classList.add(sortState.direction === "asc" ? "sort-asc" : "sort-desc");
++    }
++  });
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  renderRows(SERVERS);
++
++  // Add click handlers to headers
++  const headers = document.querySelectorAll("#servers th");
++  headers.forEach((th, idx) => {
++    th.classList.add("sortable");
++    th.addEventListener("click", () => sortRows(SERVERS, idx));
++  });
++});
+diff --git a/index.html b/index.html
+index b7de369..15b99ec 100644
+--- a/index.html
++++ b/index.html
+@@ -2,18 +2,21 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <title>fleet</title>
++  <meta name="viewport" content="width=device-width, initial-scale=1.0">
++  <title>Fleet — Server Dashboard</title>
+   <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+-  <h1>fleet</h1>
+-  <p>Servers currently registered, refreshed at deploy time.</p>
+-  <table id="servers">
+-    <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
+-    </thead>
+-    <tbody></tbody>
+-  </table>
++  <div class="container">
++    <h1>⚡ Fleet</h1>
++    <p>Click any column header to sort. Your servers at a glance.</p>
++    <table id="servers">
++      <thead>
++        <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      </thead>
++      <tbody></tbody>
++    </table>
++  </div>
+   <script src="logic.js"></script>
+   <script src="app.js"></script>
+ </body>
+diff --git a/style.css b/style.css
+index e8533a8..81c269f 100644
+--- a/style.css
++++ b/style.css
+@@ -1,20 +1,102 @@
++* {
++  box-sizing: border-box;
++}
++
+ body {
+-  font-family: system-ui, sans-serif;
+-  margin: 2rem auto;
+-  max-width: 40rem;
++  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", sans-serif;
++  margin: 0;
++  padding: 2rem;
++  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
++  min-height: 100vh;
++}
++
++.container {
++  max-width: 900px;
++  margin: 0 auto;
++}
++
++h1 {
++  color: #2c3e50;
++  margin: 0 0 0.5rem 0;
++  font-size: 2rem;
++  font-weight: 700;
++}
++
++p {
++  color: #7f8c8d;
++  margin: 0 0 1.5rem 0;
++  font-size: 0.95rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  background: white;
++  border-radius: 8px;
++  overflow: hidden;
++  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+ }
+ 
+-th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++th {
++  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
++  color: white;
++  padding: 1rem;
+   text-align: left;
++  font-weight: 600;
++  font-size: 0.9rem;
++  letter-spacing: 0.5px;
++  cursor: pointer;
++  user-select: none;
++  position: relative;
++  transition: all 0.2s ease;
+ }
+ 
+-th {
+-  background: #f3f3f3;
++th.sortable {
++  cursor: pointer;
++}
++
++th.sortable:hover {
++  background: linear-gradient(135deg, #5a67d8 0%, #6b3fa0 100%);
++  transform: translateY(-1px);
++  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.1);
++}
++
++th::after {
++  content: "⇅";
++  opacity: 0.3;
++  margin-left: 0.5rem;
++  font-size: 0.8rem;
++  transition: opacity 0.2s ease;
++}
++
++th.sort-asc::after {
++  content: "↑";
++  opacity: 1;
++}
++
++th.sort-desc::after {
++  content: "↓";
++  opacity: 1;
++}
++
++td {
++  padding: 0.9rem 1rem;
++  text-align: left;
++  color: #2c3e50;
++  border-bottom: 1px solid #ecf0f1;
++  font-size: 0.9rem;
++}
++
++tbody tr {
++  transition: all 0.2s ease;
++}
++
++tbody tr:hover {
++  background-color: #f8f9fa;
++  transform: scale(1.01);
++  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) inset;
++}
++
++tbody tr:last-child td {
++  border-bottom: none;
+ }

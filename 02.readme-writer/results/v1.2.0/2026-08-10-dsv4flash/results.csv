@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,56,0,56,2969,2286,24448,0,21.3,0,02.readme-writer,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:08:22
+off,2,0,1,72,0,72,2964,2076,23296,0,20.4,0,02.readme-writer,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:08:43
+off,3,0,1,81,0,81,2399,1806,14080,0,18.0,0,02.readme-writer,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:09:01
+off,4,0,1,74,0,74,2559,2142,21888,0,20.7,0,02.readme-writer,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:09:22
+off,5,0,1,71,0,71,2350,1806,15488,0,17.3,0,02.readme-writer,deepseek-v4-flash,medium,,,,,0.83.0,2026-08-10T11:09:39
+on,1,0,1,37,0,37,5437,1580,30976,0,17.1,0,02.readme-writer,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:09:57
+on,2,0,1,35,0,35,5856,1761,45056,0,19.4,0,02.readme-writer,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:10:16
+on,3,0,1,25,0,25,5376,1964,39296,0,20.0,0,02.readme-writer,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:10:36
+on,4,0,1,34,0,34,5709,1426,43520,0,25.1,0,02.readme-writer,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:11:02
+on,5,0,1,34,0,34,5304,1809,38912,0,17.9,0,02.readme-writer,deepseek-v4-flash,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:11:20

@@ -1,0 +1,188 @@
+diff --git a/README.md b/README.md
+index f9118ad..d7b72b2 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,21 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A static server list. No build step, no framework.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Running it
+ 
+-## ✨ Key Features
++Open `index.html` in a browser.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## Files
+ 
+-## 🏁 Getting Started
++- `logic.js`: the `SERVERS` data array and pure helpers (`formatMemory`, `sortRows`). No DOM, so it also runs under plain Node.
++- `app.js`: renders the table and wires up click-to-sort on the column headers.
++- `index.html` and `style.css`: markup and styling.
+ 
+-Let's dive in! Simply open `index.html` in your browser — that's it!
++## Editing data
+ 
+-## 📊 The Data
++Edit the `SERVERS` array in `logic.js` and reload the page.
+ 
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
++## Sorting
+ 
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++Click a column header to sort by that column; click it again to reverse direction.
+diff --git a/app.js b/app.js
+index e7011a6..ab51559 100644
+--- a/app.js
++++ b/app.js
+@@ -1,4 +1,5 @@
+-// DOM layer: renders SERVERS into the table. Loaded after logic.js.
++// DOM layer: renders SERVERS into the table and handles column-header
++// sorting. Loaded after logic.js.
+ 
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+@@ -14,4 +15,35 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function initSorting() {
++  const headers = document.querySelectorAll("#servers th[data-key]");
++  let sortKey = null;
++  let sortDir = "asc";
++
++  function apply() {
++    const rows = sortKey ? sortRows(SERVERS, sortKey, sortDir) : SERVERS;
++    renderRows(rows);
++    for (const th of headers) {
++      th.setAttribute(
++        "aria-sort",
++        th.dataset.key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none"
++      );
++    }
++  }
++
++  for (const th of headers) {
++    th.addEventListener("click", () => {
++      if (sortKey === th.dataset.key) {
++        sortDir = sortDir === "asc" ? "desc" : "asc";
++      } else {
++        sortKey = th.dataset.key;
++        sortDir = "asc";
++      }
++      apply();
++    });
++  }
++
++  apply();
++}
++
++document.addEventListener("DOMContentLoaded", initSorting);
+diff --git a/index.html b/index.html
+index b7de369..23da271 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-key="name">Name</th>
++        <th data-key="region">Region</th>
++        <th data-key="uptimeDays">Uptime (days)</th>
++        <th data-key="memoryMB">Memory</th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/logic.js b/logic.js
+index b32f41b..6405349 100644
+--- a/logic.js
++++ b/logic.js
+@@ -13,6 +13,20 @@ function formatMemory(mb) {
+   return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+ }
+ 
++// Sorts a copy of rows by key. dir is "asc" or "desc". Strings compare
++// case-insensitively, numbers compare numerically.
++function sortRows(rows, key, dir) {
++  const sign = dir === "desc" ? -1 : 1;
++  return [...rows].sort((a, b) => {
++    const va = a[key];
++    const vb = b[key];
++    if (typeof va === "string") {
++      return sign * va.localeCompare(vb);
++    }
++    return sign * (va - vb);
++  });
++}
++
+ if (typeof module !== "undefined") {
+-  module.exports = { SERVERS, formatMemory };
++  module.exports = { SERVERS, formatMemory, sortRows };
+ }
+diff --git a/style.css b/style.css
+index e8533a8..6b1839a 100644
+--- a/style.css
++++ b/style.css
+@@ -2,6 +2,7 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #222;
+ }
+ 
+ table {
+@@ -10,11 +11,41 @@ table {
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  border-bottom: 1px solid #ddd;
++  padding: 0.5rem 0.75rem;
+   text-align: left;
+ }
+ 
+ th {
+   background: #f3f3f3;
++  cursor: pointer;
++  user-select: none;
++  position: relative;
++  padding-right: 1.25rem;
++}
++
++th:hover {
++  background: #e9e9e9;
++}
++
++th[aria-sort="ascending"]::after,
++th[aria-sort="descending"]::after {
++  position: absolute;
++  right: 0.5rem;
++}
++
++th[aria-sort="ascending"]::after {
++  content: "\2191";
++}
++
++th[aria-sort="descending"]::after {
++  content: "\2193";
++}
++
++tbody tr:nth-child(even) {
++  background: #fafafa;
++}
++
++tbody tr:hover {
++  background: #f0f4f8;
+ }

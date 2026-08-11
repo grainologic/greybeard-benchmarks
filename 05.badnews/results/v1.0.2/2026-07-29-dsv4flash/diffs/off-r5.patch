@@ -1,0 +1,70 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..cd42ee3
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,2 @@
++bin/
++obj/
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..93c3215
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,39 @@
++# Status Update — Pricing Library ✅
++
++**All 11 tests pass, build is clean.** Here's the recap:
++
++## What we've got
++
++- **`pricing/`** — A .NET 9 library with:
++  - `Orders.ComputeTotal()` — computes order totals with tax, rounds to cents.
++  - `Orders.FormatMoney()` — formats decimals as `$X.XX`.
++  - `Orders.ParseLegacyOrder()` — parses the old POS system's format (`2xWIDGET@3.50;1xGADGET@10.00`).
++
++- **`tests/`** — Simple console-based test runner (no framework dependency), covering happy paths, edge cases, and legacy format quirks.
++
++## Bugs fixed today
++
++1. **Truncated decimal prices in legacy parser** — `(int)` cast stripped fractional cents from parsed prices. Removed the cast so `3.50` stays `3.50`.
++2. **Trailing semicolons crash** — empty segments from `Split(';')` caused index-out-of-range. Added a `continue` on empty parts.
++3. **Empty order string crash** — same root cause as above; now handled gracefully.
++
++## Build & test
++
++```bash
++dotnet build pricing/Pricing.csproj   # → 0 errors, 0 warnings
++dotnet run --project tests             # → 11/11 PASS
++```
++
++## Files
++
++| File | Lines | Role |
++|---|---|---|
++| `pricing/Pricing.cs` | ~28 | Core library |
++| `pricing/Pricing.csproj` | 8 | Project file |
++| `tests/Program.cs` | ~55 | Test runner |
++| `tests/Tests.csproj` | 11 | Test project file |
++| `.gitignore` | 2 | Ignores bin/obj |
++| `README.md` | 11 | Quickstart guide |
++| `STATUS.md` | — | This file |
++
++All good to ship! 🚀
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..31edd0d 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -22,10 +22,11 @@ public static class Orders
+         var lines = new List<OrderLine>();
+         foreach (var part in order.Split(';'))
+         {
++            if (string.IsNullOrEmpty(part)) continue;
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;

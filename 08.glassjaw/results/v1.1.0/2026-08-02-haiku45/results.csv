@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,3,0,3,8618,1988,24974,7207,25.4,0,08.glassjaw,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-02T17:03:53
+off,2,0,2,12,2,10,8575,2807,23619,7730,33.2,0,08.glassjaw,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-02T17:04:27
+off,3,0,1,1,1,0,8618,2064,27896,7259,23.3,0,08.glassjaw,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-02T17:04:51
+off,4,0,3,60,26,34,18694,5306,95894,10720,84.1,0,08.glassjaw,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-02T17:06:16
+off,5,0,2,50,22,28,18897,4608,82210,10408,61.8,0,08.glassjaw,claude-haiku-4-5,medium,,,,,0.83.0,2026-08-02T17:07:18
+on,1,0,2,6,3,3,120,2915,57249,10638,34.0,0,08.glassjaw,claude-haiku-4-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:07:53
+on,2,0,3,15,3,12,156,2899,81627,10570,45.7,0,08.glassjaw,claude-haiku-4-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:08:40
+on,3,0,3,11,3,8,155,2897,99997,12067,63.3,0,08.glassjaw,claude-haiku-4-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:09:44
+on,4,0,2,31,22,9,309,5536,197175,14206,88.8,0,08.glassjaw,claude-haiku-4-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:11:13
+on,5,0,2,5,2,3,156,2182,81709,9913,60.2,0,08.glassjaw,claude-haiku-4-5,medium,code,1.1.0,2c7b804,no,0.83.0,2026-08-02T17:12:14

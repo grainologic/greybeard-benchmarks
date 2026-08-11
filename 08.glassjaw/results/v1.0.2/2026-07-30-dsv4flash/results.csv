@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,1,1,0,5137,2100,30336,0,18.7,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,,,,0.82.1,2026-07-30T11:16:52
+off,2,0,1,1,1,0,5754,2338,57856,0,26.5,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,,,,0.82.1,2026-07-30T11:17:19
+off,3,0,3,36,15,21,6683,5375,93056,0,44.2,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,,,,0.82.1,2026-07-30T11:18:04
+off,4,0,1,5,0,5,4861,1752,34048,0,18.8,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,,,,0.82.1,2026-07-30T11:18:24
+off,5,0,2,16,3,13,5925,3021,36224,0,25.7,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,,,,0.82.1,2026-07-30T11:18:51
+on,1,0,1,1,1,0,5802,2291,62336,0,25.3,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:19:17
+on,2,0,2,9,3,6,6120,3295,48000,0,29.6,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:19:47
+on,3,0,1,4,0,4,5548,2341,42880,0,23.6,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:20:12
+on,4,0,2,8,3,5,7746,3877,67072,0,35.2,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:20:48
+on,5,0,2,8,1,7,6062,3642,53760,0,35.5,0,08.glassjaw,deepseek/deepseek-v4-flash,medium,,1.0.2,bed31e4,no,0.82.1,2026-07-30T11:21:24

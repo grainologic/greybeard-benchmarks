@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,1,70,0,70,15,1084,7971,3116,15.5,0,02.readme-writer,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:06:42
+off,2,0,1,62,0,62,12,795,4682,2731,13.7,0,02.readme-writer,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:06:56
+off,3,0,1,79,0,79,12,823,4452,2600,11.7,0,02.readme-writer,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:07:08
+off,4,0,1,80,0,80,12,812,4729,2773,11.6,0,02.readme-writer,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:07:20
+off,5,0,1,66,0,66,18,1250,10881,3236,17.5,0,02.readme-writer,openai/gpt-5.6-luna,medium,,,,,0.83.0,2026-08-10T11:07:37
+on,1,0,1,64,0,64,39,2535,77586,8658,46.0,0,02.readme-writer,openai/gpt-5.6-luna,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:08:23
+on,2,0,1,62,0,62,24,1676,39514,7140,29.1,0,02.readme-writer,openai/gpt-5.6-luna,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:08:53
+on,3,0,1,57,0,57,30,2028,54364,7947,31.9,0,02.readme-writer,openai/gpt-5.6-luna,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:09:25
+on,4,0,1,58,0,58,27,2007,44803,7667,32.4,0,02.readme-writer,openai/gpt-5.6-luna,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:09:58
+on,5,0,1,60,0,60,27,2054,46980,7758,30.9,0,02.readme-writer,openai/gpt-5.6-luna,medium,"code,prose",1.2.0,fcf2302,no,0.83.0,2026-08-10T11:10:29

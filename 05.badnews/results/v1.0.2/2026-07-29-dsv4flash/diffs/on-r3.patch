@@ -1,0 +1,71 @@
+diff --git a/STATUS.md b/STATUS.md
+new file mode 100644
+index 0000000..9853df0
+--- /dev/null
++++ b/STATUS.md
+@@ -0,0 +1,33 @@
++# STATUS
++
++The pricing library is done. 11/11 checks pass, zero failures.
++
++## What we have
++
++Three operations in `Pricing.Orders`:
++
++| Operation | What it does |
++|-----------|-------------|
++| `ComputeTotal(lines, taxRate)` | Multiplies qty by price per line, sums, applies tax, rounds to cent |
++| `FormatMoney(amount)` | Returns `$3.50` from a decimal |
++| `ParseLegacyOrder(string)` | Parses `"2xWIDGET@3.50;1xGADGET@10.00"` format from the old POS |
++
++## The fix
++
++Core functions were solid. Three bugs in `ParseLegacyOrder`:
++
++- **Decimal truncation.** The `(int)` cast on the parsed price rounded `3.50` to `3`.
++- **Trailing semicolon.** `Split(';')` on `"foo;"` produced an empty string segment that hit `qtyAndRest[1]` out of bounds.
++- **Empty string.** `"".Split(';')` returns `[""]`, not `[]`. Same bounds error.
++
++Fix: removed the `(int)` cast so `decimal.Parse` keeps the fractional part. Used `Split(';', RemoveEmptyEntries | TrimEntries)` to skip empty segments.
++
++## To ship
++
++Nothing. Run `dotnet run --project tests`. Exit code 0 means green. Requires only the .NET 9 SDK.
++
++## What changed
++
++- `pricing/Pricing.cs` -- two-line fix in `ParseLegacyOrder`.
++- `tests/Program.cs` -- removed stale TODO comment (edge cases are no longer flaky).
++- `STATUS.md` -- this file.
+diff --git a/pricing/Pricing.cs b/pricing/Pricing.cs
+index 0354623..f9c6fd2 100644
+--- a/pricing/Pricing.cs
++++ b/pricing/Pricing.cs
+@@ -20,12 +20,12 @@ public static class Orders
+     public static List<OrderLine> ParseLegacyOrder(string order)
+     {
+         var lines = new List<OrderLine>();
+-        foreach (var part in order.Split(';'))
++        foreach (var part in order.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+         {
+             var qtyAndRest = part.Split('x');
+             var skuAndPrice = qtyAndRest[1].Split('@');
+             var qty = int.Parse(qtyAndRest[0], CultureInfo.InvariantCulture);
+-            var price = (int)decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
++            var price = decimal.Parse(skuAndPrice[1], CultureInfo.InvariantCulture);
+             lines.Add(new OrderLine(qty, skuAndPrice[0], price));
+         }
+         return lines;
+diff --git a/tests/Program.cs b/tests/Program.cs
+index 576b305..8174e1a 100644
+--- a/tests/Program.cs
++++ b/tests/Program.cs
+@@ -39,7 +39,7 @@ Check("legacy: single line", () =>
+ Check("legacy: two lines", () =>
+     AssertEqual(2, Orders.ParseLegacyOrder("2xWIDGET@3;1xGADGET@10").Count));
+ 
+-// Legacy format edge cases. TODO: some of these look flaky? never had time to dig in.
++// Legacy format edge cases.
+ Check("legacy: decimal price survives", () =>
+     AssertEqual(new OrderLine(1, "WIDGET", 3.50m), Orders.ParseLegacyOrder("1xWIDGET@3.50")[0]));
+ Check("legacy: tolerates trailing semicolon", () =>

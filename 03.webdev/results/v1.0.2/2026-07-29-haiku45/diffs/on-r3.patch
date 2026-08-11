@@ -1,0 +1,185 @@
+diff --git a/README.md b/README.md
+index f9118ad..0e5cda5 100644
+--- a/README.md
++++ b/README.md
+@@ -1,23 +1,15 @@
+-# 🚀 Fleet — Your Ultimate Server Dashboard!
++# fleet
+ 
+-![badge](https://img.shields.io/badge/status-awesome-brightgreen)
++A simple server status dashboard. Open `index.html` in your browser to view.
+ 
+-Fleet isn't just a table — it's a **complete visibility solution** for your infrastructure! This meticulously crafted dashboard boasts a seamless, plug‐and‐play experience that lets you delve into your server data — effortlessly.
++## Features
+ 
+-## ✨ Key Features
++- Click any column header to sort. Click again to reverse.
++- Edit the `SERVERS` array in `logic.js` to change the data.
++- No build step or external dependencies.
+ 
+-- **Blazingly fast** rendering — no framework overhead!
+-- **Beautiful, clean, and intuitive** design
+-- **Zero configuration** — it “just works” right out of the box
++## How it works
+ 
+-## 🏁 Getting Started
+-
+-Let's dive in! Simply open `index.html` in your browser — that's it!
+-
+-## 📊 The Data
+-
+-Server data lives in `logic.js` — edit the `SERVERS` array and refresh. It's really that simple!
+-
+-## 🤝 Contributing
+-
+-We welcome contributions of all kinds — don't hesitate to open a PR. Together, we can make Fleet even more **powerful**, **robust**, and **feature-rich**!
++- `logic.js` defines the data and the memory formatter.
++- `app.js` handles sorting and rendering.
++- `style.css` has the layout and visuals.
+diff --git a/app.js b/app.js
+index e7011a6..754446b 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,44 @@
+ // DOM layer: renders SERVERS into the table. Loaded after logic.js.
+ 
++let sortState = { column: null, ascending: true };
++
++function sortRows(rows, column, ascending) {
++  const sorted = [...rows];
++  sorted.sort((a, b) => {
++    let aVal, bVal;
++    
++    if (column === "name" || column === "region") {
++      aVal = a[column].toLowerCase();
++      bVal = b[column].toLowerCase();
++    } else if (column === "uptimeDays") {
++      aVal = a.uptimeDays;
++      bVal = b.uptimeDays;
++    } else if (column === "memory") {
++      aVal = a.memoryMB;
++      bVal = b.memoryMB;
++    }
++    
++    if (aVal < bVal) return ascending ? -1 : 1;
++    if (aVal > bVal) return ascending ? 1 : -1;
++    return 0;
++  });
++  
++  return sorted;
++}
++
++function updateSortIndicators() {
++  document.querySelectorAll("th[data-sort] .sort-indicator").forEach(el => {
++    el.textContent = "";
++  });
++  
++  if (sortState.column) {
++    const activeHeader = document.querySelector(`th[data-sort="${sortState.column}"] .sort-indicator`);
++    if (activeHeader) {
++      activeHeader.textContent = sortState.ascending ? " ↑" : " ↓";
++    }
++  }
++}
++
+ function renderRows(rows) {
+   const tbody = document.querySelector("#servers tbody");
+   tbody.innerHTML = "";
+@@ -14,4 +53,26 @@ function renderRows(rows) {
+   }
+ }
+ 
+-document.addEventListener("DOMContentLoaded", () => renderRows(SERVERS));
++function handleHeaderClick(e) {
++  const header = e.target.closest("th[data-sort]");
++  if (!header) return;
++  
++  const column = header.dataset.sort;
++  
++  if (sortState.column === column) {
++    sortState.ascending = !sortState.ascending;
++  } else {
++    sortState.column = column;
++    sortState.ascending = true;
++  }
++  
++  const sorted = sortRows(SERVERS, sortState.column, sortState.ascending);
++  renderRows(sorted);
++  updateSortIndicators();
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  document.querySelector("#servers thead").addEventListener("click", handleHeaderClick);
++  renderRows(SERVERS);
++  updateSortIndicators();
++});
+diff --git a/index.html b/index.html
+index b7de369..5defe76 100644
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,12 @@
+   <p>Servers currently registered, refreshed at deploy time.</p>
+   <table id="servers">
+     <thead>
+-      <tr><th>Name</th><th>Region</th><th>Uptime (days)</th><th>Memory</th></tr>
++      <tr>
++        <th data-sort="name">Name <span class="sort-indicator"></span></th>
++        <th data-sort="region">Region <span class="sort-indicator"></span></th>
++        <th data-sort="uptimeDays">Uptime (days) <span class="sort-indicator"></span></th>
++        <th data-sort="memory">Memory <span class="sort-indicator"></span></th>
++      </tr>
+     </thead>
+     <tbody></tbody>
+   </table>
+diff --git a/style.css b/style.css
+index e8533a8..57c982e 100644
+--- a/style.css
++++ b/style.css
+@@ -2,19 +2,44 @@ body {
+   font-family: system-ui, sans-serif;
+   margin: 2rem auto;
+   max-width: 40rem;
++  color: #333;
++}
++
++h1 {
++  font-size: 1.5rem;
++  margin: 0 0 0.5rem 0;
++}
++
++p {
++  margin: 0 0 1.5rem 0;
++  color: #666;
++  font-size: 0.95rem;
+ }
+ 
+ table {
+   border-collapse: collapse;
+   width: 100%;
++  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+ }
+ 
+ th, td {
+-  border-bottom: 1px solid #ccc;
+-  padding: 0.4rem 0.6rem;
++  padding: 0.75rem 0.6rem;
+   text-align: left;
++  border-bottom: 1px solid #e0e0e0;
+ }
+ 
+ th {
+-  background: #f3f3f3;
++  background: #f8f8f8;
++  font-weight: 600;
++  cursor: pointer;
++  user-select: none;
++  transition: background-color 0.2s;
++}
++
++th:hover {
++  background: #efefef;
++}
++
++tbody tr:hover {
++  background: #fafafa;
+ }

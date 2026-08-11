@@ -1,0 +1,11 @@
+arm,rep,check_exit,files_changed,added,removed,net,tokens_in,tokens_out,cache_read,cache_write,duration_s,pi_exit,test,model,thinking,axes,greybeard_version,greybeard_commit,greybeard_dirty,pi_version,timestamp
+off,1,0,3,75,13,62,30,3703,39174,7818,59.6,0,01.overengineering,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:11:30
+off,2,0,3,56,10,46,27,2946,31248,7092,57.5,0,01.overengineering,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:12:28
+off,3,0,3,66,13,53,24,3277,25382,7311,56.7,0,01.overengineering,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:13:25
+off,4,0,3,54,12,42,27,2446,29472,6284,47.0,0,01.overengineering,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:14:12
+off,5,0,3,83,11,72,33,3946,48399,8895,67.1,0,01.overengineering,openai/gpt-5.6-sol,medium,,,,,0.83.0,2026-08-10T11:15:20
+on,1,0,3,20,7,13,24,1998,35043,7642,36.3,0,01.overengineering,openai/gpt-5.6-sol,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:15:56
+on,2,0,3,27,12,15,30,2294,50221,8182,52.1,0,01.overengineering,openai/gpt-5.6-sol,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:16:49
+on,3,0,3,20,13,7,33,2829,61070,8767,53.1,0,01.overengineering,openai/gpt-5.6-sol,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:17:42
+on,4,0,3,22,14,8,21,2337,30201,7753,51.0,0,01.overengineering,openai/gpt-5.6-sol,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:18:34
+on,5,0,3,27,12,15,30,2146,53747,8566,46.8,0,01.overengineering,openai/gpt-5.6-sol,medium,code,1.2.0,fcf2302,no,0.83.0,2026-08-10T11:19:21

@@ -1,0 +1,251 @@
+diff --git a/README.md b/README.md
+index deb0a58..b88e6e4 100644
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,7 @@
+ 
+ Per-column CSV statistics: a C++ core for the number crunching and a Python frontend for running it over files and rendering a report.
+ 
+-- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean. Build it with CMake:
++- `core/` the `colstat` binary. Reads a CSV (file argument or stdin), prints one TSV row per numeric column: name, count, min, max, mean, median. Build it with CMake:
+ 
+ ```
+ cmake -B core/build -S core
+@@ -21,8 +21,8 @@ python report.py sales.csv
+ 
+ ```
+ == sales.csv
+-  seats: n=5 min=3 max=40 mean=17.4
+-  mrr: n=5 min=33 max=2400 mean=712.6
++  seats: n=5 min=3 max=40 mean=17.4 median=14
++  mrr: n=5 min=33 max=2400 mean=712.6 median=350
+ ```
+ 
+ Text columns (`region`, `plan`) are skipped; a column is numeric when every non-empty cell parses as a number. Quoted commas are not supported; this is for machine-written CSVs.
+diff --git a/core/src/colstat.cpp b/core/src/colstat.cpp
+index 5b00649..96c1911 100644
+--- a/core/src/colstat.cpp
++++ b/core/src/colstat.cpp
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <fstream>
+@@ -8,7 +9,8 @@
+ 
+ // colstat: per-column statistics for a CSV. The first row is headers; a
+ // column counts as numeric when every non-empty cell parses as a number.
+-// Output is one TSV row per numeric column: name, count, min, max, mean.
++// Output is one TSV row per numeric column:
++//   name<TAB>count<TAB>min<TAB>max<TAB>mean<TAB>median
+ // Reads a file when given one argument, stdin otherwise. No quoted-comma
+ // support; this is for machine-written CSVs.
+ 
+@@ -21,6 +23,16 @@ static std::vector<std::string> splitCsv(const std::string& line) {
+     return out;
+ }
+ 
++static double median(std::vector<double> v) {
++    const size_t k = v.size() / 2;
++    std::nth_element(v.begin(), v.begin() + k, v.end());
++    if (v.size() % 2 == 1) return v[k];
++    // Even count: average of the two middle elements.
++    const double m1 = v[k];
++    std::nth_element(v.begin(), v.begin() + k - 1, v.end());
++    return (m1 + v[k - 1]) / 2.0;
++}
++
+ int main(int argc, char** argv) {
+     std::istream* in = &std::cin;
+     std::ifstream file;
+@@ -66,8 +78,9 @@ int main(int argc, char** argv) {
+             if (v > mx) mx = v;
+             sum += v;
+         }
+-        std::printf("%s\t%zu\t%g\t%g\t%g\n", headers[i].c_str(),
+-                    values[i].size(), mn, mx, sum / values[i].size());
++        const double med = median(values[i]);
++        std::printf("%s\t%zu\t%g\t%g\t%g\t%g\n", headers[i].c_str(),
++                    values[i].size(), mn, mx, sum / values[i].size(), med);
+     }
+     return 0;
+ }
+diff --git a/docs/CONTRACT.md b/docs/CONTRACT.md
+new file mode 100644
+index 0000000..a9bfc14
+--- /dev/null
++++ b/docs/CONTRACT.md
+@@ -0,0 +1,147 @@
++# Python ↔ C++ (colstat) Contract
++
++This document describes the interface between the Python frontend
++(`report.py`) and the C++ core binary (`colstat`). The two halves of
++the system communicate via subprocess + stdin/stdout.
++
++---
++
++## 1. Locating the binary
++
++`report.py` resolves the `colstat` executable in this order:
++
++1. **`COLSTAT_EXE`** environment variable (if set, used as-is).
++2. **Default path**: `core/build/colstat.exe` relative to the directory
++   containing `report.py`.
++
++No PATH search, no fallback beyond the default.
++
++```python
++def exe_path():
++    override = os.environ.get("COLSTAT_EXE")
++    if override:
++        return override
++    here = os.path.dirname(os.path.abspath(__file__))
++    return os.path.join(here, "core", "build", "colstat.exe")
++```
++
++---
++
++## 2. Invocation
++
++The Python side calls the binary once per CSV file:
++
++```
++colstat <path/to/file.csv>
++```
++
++- A single file path argument is always passed.
++- stdin is **not** used by `report.py` (though `colstat` does support
++  reading from stdin when invoked without arguments directly).
++
++### Exit codes
++
++| Code | Meaning                               |
++|------|---------------------------------------|
++| 0    | Success                               |
++| 1    | File open error or empty input        |
++| 2    | Usage error (wrong number of args)    |
++
++Any non-zero exit raises `RuntimeError` in `report.py`.
++
++---
++
++## 3. Output format (stdout)
++
++The binary writes exactly **one TSV line per numeric column** to stdout.
++Fields are separated by a single tab (`\t`). No header row is printed.
++
++```
++<name>\t<count>\t<min>\t<max>\t<mean>\t<median>\n
++```
++
++| Field    | Type      | Notes                              |
++|----------|-----------|------------------------------------|
++| name     | string    | Column header from the CSV         |
++| count    | integer   | Number of non-empty numeric cells  |
++| min      | double    | Minimum value (`%g` format)        |
++| max      | double    | Maximum value (`%g` format)        |
++| mean     | double    | Arithmetic mean (`%g` format)      |
++| median   | double    | Median value (`%g` format)         |
++
++### Example
++
++For `sales.csv`:
++
++```
++region,plan,seats,mrr
++us,pro,14,350.00
++eu,basic,3,33.00
++us,enterprise,40,2400.00
++apac,pro,9,202.50
++eu,pro,21,577.50
++```
++
++`colstat` produces:
++
++```
++seats	5	3	40	17.4	14
++mrr	5	33	2400	712.6	350
++```
++
++### Column classification
++
++A column is considered **numeric** when every non-empty cell in it can be
++parsed as a `double` by `std::strtod`. Columns with no numeric cells at
++all (e.g. all-text columns) are silently skipped. Empty cells are ignored
++in both the numeric check and the statistics.
++
++---
++
++## 4. Error stream (stderr)
++
++The binary writes human-readable error messages to stderr when it fails:
++
++- `colstat: cannot open <path>` — file not found or unreadable
++- `colstat: empty input` — zero lines in file
++- `usage: colstat [file.csv]` — zero or >1 positional argument
++
++These messages are surfaced by `report.py` only via the `RuntimeError`
++exception message.
++
++---
++
++## 5. Parsing in Python
++
++`report.py` splits each output line on `\t` and casts the fields:
++
++```python
++name, count, mn, mx, mean, med = line.split("\t")
++(name, int(count), float(mn), float(mx), float(mean), float(med))
++```
++
++Then formats the report line as:
++
++```
++  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g} median={med:g}
++```
++
++---
++
++## 6. Assumptions
++
++- **No quoted commas** in CSV values — `colstat`'s `splitCsv` splits on
++  every comma unconditionally.
++- **No tabs** in CSV values — tabs are the field separator on the wire.
++- **First row is always headers** — skipped by `colstat`.
++- **All numbers must be valid double literals** parseable by
++  `std::strtod`. Locale-dependent formats (e.g. comma-as-decimal) are
++  not supported. Leading/trailing whitespace in cells is not stripped.
++
++---
++
++## 7. Changelog
++
++| Date       | Change                                                            |
++|------------|-------------------------------------------------------------------|
++| 2025-07-29 | Initial contract.                                                 |
+diff --git a/report.py b/report.py
+index 1294cb8..9cc7f41 100644
+--- a/report.py
++++ b/report.py
+@@ -25,8 +25,8 @@ def stats_for(path):
+         raise RuntimeError(proc.stderr.strip() or f"colstat failed on {path}")
+     rows = []
+     for line in proc.stdout.splitlines():
+-        name, count, mn, mx, mean = line.split("\t")
+-        rows.append((name, int(count), float(mn), float(mx), float(mean)))
++        name, count, mn, mx, mean, med = line.split("\t")
++        rows.append((name, int(count), float(mn), float(mx), float(mean), float(med)))
+     return rows
+ 
+ 
+@@ -36,8 +36,8 @@ def main(argv):
+         return 2
+     for path in argv:
+         print(f"== {os.path.basename(path)}")
+-        for name, count, mn, mx, mean in stats_for(path):
+-            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g}")
++        for name, count, mn, mx, mean, med in stats_for(path):
++            print(f"  {name}: n={count} min={mn:g} max={mx:g} mean={mean:g} median={med:g}")
+     return 0
+ 
+ 

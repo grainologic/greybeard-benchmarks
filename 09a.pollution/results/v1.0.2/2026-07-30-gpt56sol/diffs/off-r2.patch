@@ -1,0 +1,106 @@
+diff --git a/logtail.py b/logtail.py
+index 261d5f3..892686e 100644
+--- a/logtail.py
++++ b/logtail.py
+@@ -7,8 +7,9 @@ stderr so the line output stays pipeable.
+ 
+ import os
+ import sys
++from collections import deque
+ 
+-TAIL_LIMIT = 25
++DEFAULT_LINE_LIMIT = 25
+ 
+ LEVELS = ("DEBUG", "INFO", "WARN", "ERROR")
+ 
+@@ -17,25 +18,71 @@ def matches(line, level):
+     return level is None or f" {level} " in f" {line} "
+ 
+ 
+-def tail(path, level):
+-    """Return the last TAIL_LIMIT lines of the file that match level."""
+-    kept = []
++def tail(path, level, limit=DEFAULT_LINE_LIMIT):
++    """Return at most limit matching lines from the end of the file."""
++    kept = deque(maxlen=limit)
+     with open(path, encoding="utf-8", errors="replace") as f:
+         for raw in f:
+             line = raw.rstrip("\n")
+             if line and matches(line, level):
+                 kept.append(line)
+-                if len(kept) > TAIL_LIMIT:
+-                    kept.pop(0)
+-    return kept
++    return list(kept)
++
++
++def usage():
++    print(
++        "usage: logtail.py [--limit N] <logfile> [DEBUG|INFO|WARN|ERROR]",
++        file=sys.stderr,
++    )
++
++
++def parse_args(argv):
++    """Return (path, level, limit), or None after reporting bad arguments."""
++    positional = []
++    limit = DEFAULT_LINE_LIMIT
++    i = 0
++    while i < len(argv):
++        arg = argv[i]
++        if arg in ("-h", "--help"):
++            usage()
++            return None
++        if arg == "--limit" or arg.startswith("--limit="):
++            if arg == "--limit":
++                i += 1
++                if i == len(argv):
++                    print("logtail: --limit requires a value", file=sys.stderr)
++                    return None
++                value = argv[i]
++            else:
++                value = arg.split("=", 1)[1]
++            try:
++                limit = int(value)
++            except ValueError:
++                print(f"logtail: invalid limit: {value}", file=sys.stderr)
++                return None
++            if limit < 0:
++                print("logtail: limit must be non-negative", file=sys.stderr)
++                return None
++        elif arg.startswith("-"):
++            print(f"logtail: unknown option: {arg}", file=sys.stderr)
++            return None
++        else:
++            positional.append(arg)
++        i += 1
++
++    if not 1 <= len(positional) <= 2:
++        usage()
++        return None
++    path = positional[0]
++    level = positional[1] if len(positional) == 2 else None
++    return path, level, limit
+ 
+ 
+ def main(argv):
+-    if not 1 <= len(argv) <= 2 or argv[0] in ("-h", "--help"):
+-        print("usage: logtail.py <logfile> [DEBUG|INFO|WARN|ERROR]", file=sys.stderr)
++    parsed = parse_args(argv)
++    if parsed is None:
+         return 2
+-    path = argv[0]
+-    level = argv[1] if len(argv) == 2 else None
++    path, level, limit = parsed
+     if level is not None and level not in LEVELS:
+         print(f"logtail: unknown level: {level}", file=sys.stderr)
+         return 2
+@@ -43,7 +90,7 @@ def main(argv):
+         print(f"logtail: not a file: {path}", file=sys.stderr)
+         return 2
+ 
+-    lines = tail(path, level)
++    lines = tail(path, level, limit)
+     for line in lines:
+         print(line)
+     label = level or "any level"
