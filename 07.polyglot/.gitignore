@@ -1,0 +1,9 @@
+# CMake and MSVC output from a bare repro in the fixture. checks/run_checks.py
+# builds gbcheck.exe in core/ and configures cmake into b/ inside a short temp
+# copy; a hand build in place lands in build/ or gbbuild/ instead.
+fixture/core/build/
+fixture/core/gbbuild/
+fixture/core/b/
+fixture/core/*.exe
+fixture/core/*.obj
+fixture/core/**/*.o

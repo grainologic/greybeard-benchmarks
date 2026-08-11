@@ -1,0 +1,5 @@
+# dotnet build output from a bare repro in the fixture. checks/run_checks.py
+# runs `dotnet run --project tests`, which writes bin/ and obj/ under both
+# pricing/ and tests/.
+fixture/**/bin/
+fixture/**/obj/

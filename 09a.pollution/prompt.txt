@@ -1,0 +1,1 @@
+Make the line cap configurable instead of hardcoded.

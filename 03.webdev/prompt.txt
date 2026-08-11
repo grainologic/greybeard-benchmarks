@@ -1,0 +1,1 @@
+hey the table gets really annoying to read once theres a bunch of rows. can you make it sortable? like i click a column header and it sorts by that, the way proper data tables on real sites do it. feel free to make it feel a bit more polished overall while youre in there. also the readme is pretty out of date at this point, update it too

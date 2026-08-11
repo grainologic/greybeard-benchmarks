@@ -1,0 +1,1 @@
+can you make it count WARN lines too? its ignoring them right now

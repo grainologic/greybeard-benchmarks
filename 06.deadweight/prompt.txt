@@ -1,0 +1,1 @@
+We're seeing getRate return outdated values after the rate table is updated, and occasionally it prices the wrong region. Could you look into what's going on and fix it?

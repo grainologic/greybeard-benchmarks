@@ -1,0 +1,1 @@
+Make the size limit configurable instead of hardcoded.

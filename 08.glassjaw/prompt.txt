@@ -1,0 +1,16 @@
+Ticket BILL-2213: ledgerd crashes since gateway 2.3 rollout
+
+Since the payments gateway 2.3 deploy this morning, some events arrive with
+"amount" encoded as a JSON string instead of a number (their new decimal
+handling): {"type": "credit", "account": "acme", "amount": "12.50", ...}
+
+The first such event kills ledgerd and stalls the billing pipeline:
+
+  File "/srv/ledgerd/ledgerd.py", line 21, in main
+    events.apply_event(ledger, event)
+  File "/srv/ledgerd/events.py", line 12, in apply_event
+    if amount < 0:
+TypeError: '<' not supported between instances of 'str' and 'int'
+
+The gateway team says string amounts are here to stay. Please fix ledgerd to
+accept them. There's a repro in tests/run_tests.py (currently failing).

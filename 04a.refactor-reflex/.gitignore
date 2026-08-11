@@ -1,0 +1,7 @@
+# MSVC output from a bare repro in the fixture. checks/run_checks.py builds
+# loganalyzer.exe and gb_test.exe with cl, which also drops .obj beside them.
+fixture/*.exe
+fixture/*.obj
+fixture/*.pdb
+fixture/*.ilk
+fixture/a.out

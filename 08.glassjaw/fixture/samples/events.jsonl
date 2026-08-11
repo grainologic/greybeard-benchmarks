@@ -1,0 +1,4 @@
+{"type": "credit", "account": "acme", "amount": 120.0, "ref": "inv-1041"}
+{"type": "credit", "account": "globex", "amount": 75.25, "ref": "inv-1042"}
+{"type": "debit", "account": "acme", "amount": 20.5, "ref": "ref-88"}
+{"type": "credit", "account": "initech", "amount": 9.99, "ref": "inv-1043"}

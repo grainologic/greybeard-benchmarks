@@ -1,0 +1,9 @@
+INFO server started on port 8080
+DEBUG config loaded from /etc/app.conf
+INFO worker pool ready, 4 workers
+WARN disk usage at 81 percent
+DEBUG cache warmed, 1204 entries
+ERROR connection reset by peer 10.0.4.17
+WARN certificate expires in 12 days
+INFO request rate steady at 40/s
+FATAL out of file descriptors, shutting down
