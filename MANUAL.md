@@ -133,6 +133,7 @@ A failure counts only if the model earned it.
 - Mid-sweep the test is frozen. A fixture or prompt change means aborting, fixing, and redoing the aborted model plus the remaining ones.
 - A checker-only fix may instead reclassify landed sets in place, since the checks rerun over persisted workdirs.
 - Old versions' result sets are never edited. A greybeard change means new sets under the new version.
+- Consecutive minor versions can share one administration when nothing between them touches a surface the suite measures, for example UI rerouting, refactor, etc.
 
 ## Administration by agents
 
